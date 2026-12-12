@@ -3,313 +3,2169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="style.css">
+<title>观幼 AI · AI 辅助幼儿教师观察与分析智能体（演示版）</title>
+<style>
+/* ============ 设计系统 ============ */
+:root{
+  --bg:#EFF3F8; --card:#FFFFFF; --ink:#233149; --ink2:#44536F; --muted:#8391AB; --line:#E2E8F1;
+  --brand:#0E7490; --brand2:#155E75; --brandSoft:#E6F2F6; --brandLine:#BFDCE6;
+  --good:#2E9E6B; --goodSoft:#E8F6EE; --goodLine:#BCE3CF;
+  --warn:#B97A12; --warnSoft:#FDF4E3; --warnLine:#F0DDB5;
+  --danger:#D25454; --dangerSoft:#FBEAEA;
+  --shadow:0 1px 3px rgba(35,49,73,.08),0 6px 20px rgba(35,49,73,.06);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.6;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:13.5px;color:var(--ink)}
+small{font-size:12px}
+b{font-weight:600}
+
+/* ============ 顶部导航 ============ */
+#topbar{
+  height:58px; flex:0 0 58px; background:var(--card); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:16px; padding:0 20px; z-index:30;
+}
+.logo{font-size:19px;font-weight:800;color:var(--brand);letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.logo::before{content:"";width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#0E7490,#155E75);display:inline-block;position:relative}
+.logo::after{content:"幼";position:absolute;color:#fff;font-size:13px;line-height:26px;text-align:center;width:26px;transform:translateX(-26px)}
+.tbSub{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.demoBadge{font-size:11px;color:var(--brand);background:var(--brandSoft);border:1px solid var(--brandLine);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.tbTask{margin-left:14px;padding-left:16px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.tbTask .t1{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.tbTask .t2{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tbRight{margin-left:auto;display:flex;align-items:center;gap:12px}
+#progChips{display:flex;gap:6px;align-items:center}
+#progChips .pdot{width:9px;height:9px;border-radius:50%;background:#D5DEEA;transition:.3s}
+#progChips .pdot.done{background:var(--good)}
+#progChips .pdot.on{background:var(--brand);box-shadow:0 0 0 4px var(--brandSoft)}
+.miniBtn{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;transition:.2s}
+.miniBtn:hover{color:var(--danger);border-color:#EFC2C2;background:var(--dangerSoft)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7C9CBD,#5E82A8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer}
+
+/* ============ 主体布局 ============ */
+#workspace{flex:1;display:flex;min-height:0}
+#mainBody{flex:1;overflow-y:auto;padding:20px 26px 30px;min-width:0}
+.stagePad{max-width:980px;margin:0 auto;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pageHead{margin-bottom:16px}
+.pageTitle{font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.pageTitle::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--brand)}
+.pageSub{font-size:12.5px;color:var(--muted);margin-top:5px;margin-left:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card.hover{transition:.2s}
+.card.hover:hover{border-color:var(--brandLine);box-shadow:0 3px 14px rgba(14,116,144,.10)}
+.sTitle{font-size:13.5px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.small{font-size:12px;color:var(--muted)}
+.mt8{margin-top:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2)}
+.kv b{color:var(--ink)}
+
+/* 标签 */
+.tagChip{display:inline-flex;align-items:center;font-size:11px;border-radius:6px;padding:2px 8px;background:var(--brandSoft);color:var(--brand);border:1px solid var(--brandLine);margin-right:5px;white-space:nowrap}
+.tagChip.g{background:var(--goodSoft);color:var(--good);border-color:var(--goodLine)}
+.tagChip.w{background:var(--warnSoft);color:var(--warn);border-color:var(--warnLine)}
+.tagChip.r{background:var(--dangerSoft);color:var(--danger);border-color:#EFC2C2}
+.tagChip.gray{background:#F1F4F9;color:var(--muted);border-color:var(--line)}
+.chipRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chipRow .tagChip{margin:0}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;border-radius:10px;padding:9px 20px;transition:.2s;border:1px solid transparent}
+.btn.pri{background:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand2)}
+.btn.sec{background:var(--brandSoft);color:var(--brand);border-color:var(--brandLine)}
+.btn.sec:hover{background:#D8ECEF}
+.btn.ghost{border-color:var(--line);color:var(--ink2);background:var(--card)}
+.btn.ghost:hover{border-color:var(--brandLine);color:var(--brand)}
+.btn.good{background:var(--good);color:#fff}
+.btn.warn{background:var(--warnSoft);color:var(--warn);border-color:var(--warnLine)}
+.btn.danger{background:var(--dangerSoft);color:var(--danger);border-color:#EFC2C2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{font-size:12px;padding:5px 12px;border-radius:8px}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* 表单 */
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formItem{display:flex;flex-direction:column;gap:5px}
+.formItem.full{grid-column:1/-1}
+.formItem label{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.formItem label i{font-style:normal;color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px}
+.formItem input,.formItem select,.formItem textarea{
+  border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#FBFCFE;outline:none;transition:.2s;width:100%;
+}
+.formItem textarea{resize:vertical;min-height:64px;line-height:1.6}
+.formItem input:focus,.formItem textarea:focus,.formItem select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brandSoft)}
+.dimChecks{display:flex;flex-wrap:wrap;gap:8px}
+.dimChecks .dimC{font-size:12.5px;border:1px solid var(--line);border-radius:20px;padding:5px 13px;color:var(--ink2);cursor:pointer;transition:.2s;user-select:none}
+.dimChecks .dimC.on{background:var(--brandSoft);border-color:var(--brandLine);color:var(--brand);font-weight:600}
+
+/* 上传 */
+.dropzone{
+  border:2px dashed #C6D3E2;border-radius:14px;background:#F7FAFD;padding:38px 20px;text-align:center;transition:.2s;cursor:pointer;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brandSoft)}
+.dropzone .dzIcon{font-size:34px;color:var(--brand);margin-bottom:8px}
+.dropzone .dzT{font-size:14.5px;font-weight:600}
+.dropzone .dzS{font-size:12px;color:var(--muted);margin-top:4px}
+.srcType{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.srcType .st{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);text-align:left;transition:.2s}
+.srcType .st:hover{border-color:var(--brandLine);box-shadow:var(--shadow)}
+.srcType .st b{display:block;font-size:13px}
+.srcType .st small{color:var(--muted)}
+.upItem{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;background:#FBFCFE}
+.upItem .upIcon{width:38px;height:38px;border-radius:8px;background:var(--brandSoft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 38px}
+.upItem .upMeta{flex:1;min-width:0}
+.upItem .upMeta .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upItem .upMeta .m{font-size:11.5px;color:var(--muted)}
+.upBar{height:5px;background:#E6EBF3;border-radius:3px;overflow:hidden;margin-top:6px}
+.upBar i{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .3s}
+.vidWrap{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0d1b26;position:relative}
+.vidWrap video{width:100%;max-height:300px;display:block;background:#0d1b26}
+.mockScene{position:relative;width:100%;height:240px;background:linear-gradient(180deg,#BFD8E8 0%,#DDEBF3 55%,#E8DFC8 55.5%,#D9CBA6 100%);overflow:hidden}
+.mockScene .floor{position:absolute;bottom:0;width:100%;height:44.5%;background:#E3D6B4}
+.block{position:absolute;border-radius:3px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.plank{position:absolute;height:12px;border-radius:3px;background:#C98A4B;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.tube{position:absolute;width:26px;border-radius:6px;background:linear-gradient(90deg,#D66A5A,#B84E40);box-shadow:inset -6px 0 0 rgba(0,0,0,.12)}
+.car{position:absolute;width:46px;height:22px;bottom:22px;transition:left 1.6s linear}
+.car .body{position:absolute;bottom:8px;width:46px;height:14px;border-radius:5px 8px 3px 3px;background:#3E7CB1}
+.car .top{position:absolute;bottom:19px;left:10px;width:24px;height:9px;border-radius:4px 6px 0 0;background:#5E9BC9}
+.car .wh{position:absolute;bottom:0;width:11px;height:11px;border-radius:50%;background:#26313D}
+.playBtnBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.playBtnBig span{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--brand);box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;transition:.2s}
+.playBtnBig span:hover{transform:scale(1.06)}
+
+/* 分析进度 */
+.stepList{position:relative;margin-left:10px}
+.stepItem{display:flex;gap:14px;padding:13px 0;position:relative}
+.stepItem::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--line)}
+.stepItem:first-child::before{top:24px}
+.stepItem:last-child::before{bottom:auto;height:24px}
+.stepDot{width:32px;height:32px;border-radius:50%;background:#E6EBF3;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 32px;position:relative;z-index:1;transition:.3s}
+.stepItem.running .stepDot{background:var(--brandSoft);color:var(--brand);box-shadow:0 0 0 5px rgba(14,116,144,.08)}
+.stepItem.done .stepDot{background:var(--good);color:#fff}
+.stepMain{flex:1;min-width:0;padding-top:4px}
+.stepMain .st1{font-size:13.5px;font-weight:600;color:var(--muted)}
+.stepItem.running .st1,.stepItem.done .st1{color:var(--ink)}
+.stepMain .st2{font-size:12px;color:var(--muted);margin-top:2px;min-height:16px}
+.stepBar{height:5px;background:#E6EBF3;border-radius:3px;overflow:hidden;margin-top:8px;width:100%;max-width:420px}
+.stepBar i{display:block;height:100%;width:0;background:var(--brand);border-radius:3px;transition:width .25s linear}
+.stepItem.done .stepBar i{background:var(--good)}
+.resultBanner{display:none;border:1px solid var(--goodLine);background:linear-gradient(180deg,#F2FAF5,#fff);border-radius:12px;padding:16px 18px;align-items:flex-start;gap:12px}
+.resultBanner.show{display:flex;animation:fadeIn .4s ease}
+.resultBanner .rbIcon{font-size:24px;color:var(--good)}
+.aiNote{font-size:11.5px;color:var(--muted);background:#F5F7FB;border:1px dashed #D3DCE8;border-radius:8px;padding:8px 12px;margin-top:12px;line-height:1.7}
+
+/* 时间线 */
+.tlFilter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tlFilter select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;outline:none;min-width:150px}
+.tlFilter .fLabel{font-size:12px;color:var(--muted)}
+.tlWrap{position:relative;padding-left:26px}
+.tlWrap::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.evCard{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow);transition:.2s;position:relative;overflow:hidden}
+.evCard:hover{border-color:var(--brandLine);box-shadow:0 4px 16px rgba(14,116,144,.10)}
+.evCard.confirmed{border-left:4px solid var(--good)}
+.evCard.pending{border-left:4px solid var(--warn)}
+.evCard.edited{border-left:4px solid var(--brand)}
+.evCard.deletedEv{opacity:.45;border-left:4px solid #C6D3E2}
+.evCard::before{content:"";position:absolute;left:-22px;top:20px;width:10px;height:10px;border-radius:50%;background:#C6D3E2;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.evCard.confirmed::before{background:var(--good);box-shadow:0 0 0 2px var(--goodLine)}
+.evCard.pending::before{background:var(--warn);box-shadow:0 0 0 2px var(--warnLine)}
+.evCard.edited::before{background:var(--brand);box-shadow:0 0 0 2px var(--brandLine)}
+.evHead{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.evNo{font-size:11px;font-weight:700;color:var(--brand);background:var(--brandSoft);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.evTime{font-size:11.5px;color:#fff;background:#5E82A8;border-radius:6px;padding:2px 8px;cursor:pointer;white-space:nowrap;transition:.2s}
+.evTime:hover{background:var(--brand)}
+.evTitle{font-size:14px;font-weight:700;flex:1;min-width:0}
+.evStatus{font-size:11px;border-radius:6px;padding:2px 9px;white-space:nowrap}
+.evStatus.pending{background:var(--warnSoft);color:var(--warn);border:1px solid var(--warnLine)}
+.evStatus.confirmed{background:var(--goodSoft);color:var(--good);border:1px solid var(--goodLine)}
+.evStatus.edited{background:var(--brandSoft);color:var(--brand);border:1px solid var(--brandLine)}
+.evBody{display:none;border-top:1px solid var(--line);padding:14px 16px}
+.evCard.open .evBody{display:block;animation:fadeIn .25s ease}
+.evSec{margin-bottom:10px}
+.evSec .lab{font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.evSec .lab::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--brand)}
+.evSec .txt{font-size:13px;color:var(--ink2);line-height:1.8}
+.quoteBox{background:#F5F8FC;border-left:3px solid #7C9CBD;border-radius:0 8px 8px 0;padding:9px 13px;font-size:13px;color:var(--ink2);line-height:1.9}
+.hypoBox{background:var(--brandSoft);border:1px solid var(--brandLine);border-radius:8px;padding:10px 13px;font-size:12.5px;color:var(--ink2);line-height:1.8;position:relative}
+.hypoBox .hTag{display:inline-flex;font-size:10.5px;font-weight:700;color:var(--brand);background:#fff;border:1px solid var(--brandLine);border-radius:5px;padding:1px 7px;margin-bottom:5px}
+.factTag{display:inline-flex;font-size:10.5px;font-weight:700;color:var(--ink2);background:#EEF2F7;border:1px solid var(--line);border-radius:5px;padding:1px 7px;margin-bottom:5px}
+.evActions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--line);margin-top:4px}
+.evEditArea{display:none;margin-top:10px;background:#F7FAFD;border:1px solid var(--line);border-radius:9px;padding:12px}
+.evEditArea.show{display:block;animation:fadeIn .25s}
+.evEditArea textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-height:56px;resize:vertical;outline:none}
+.evEditArea textarea:focus{border-color:var(--brand)}
+.evNote{background:var(--warnSoft);border:1px dashed var(--warnLine);border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.evNote .nt{font-weight:700;color:var(--warn);font-size:11.5px;margin-bottom:3px}
+
+/* AI 面板 */
+#sidePanel{width:31%;max-width:430px;min-width:340px;flex:0 0 auto;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+#sideTabs{display:flex;border-bottom:1px solid var(--line);flex:0 0 auto}
+.tabBtn{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--muted);padding:13px 6px;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tabBtn:hover{color:var(--ink2)}
+.tabBtn.on{color:var(--brand);border-bottom-color:var(--brand)}
+.pane{flex:1;display:none;flex-direction:column;min-height:0}
+.pane.on{display:flex}
+.paneBody{flex:1;overflow-y:auto;padding:14px;min-height:0}
+.paneFoot{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 12px;background:#FAFBFD}
+.quickBtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.quickBtns button{font-size:11.5px;color:var(--brand);background:var(--brandSoft);border:1px solid var(--brandLine);border-radius:16px;padding:4px 11px;transition:.2s;text-align:left}
+.quickBtns button:hover{background:#D8ECEF}
+.inputRow{display:flex;gap:8px}
+.inputRow input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 13px;outline:none;font-size:13px}
+.inputRow input:focus{border-color:var(--brand)}
+.inputRow button{width:42px;height:40px;border-radius:10px;background:var(--brand);color:#fff;font-size:16px;flex:0 0 42px;transition:.2s}
+.inputRow button:hover{background:var(--brand2)}
+.chatRow{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.speaker{flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0E7490,#155E75);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.chatRow.user .speaker{background:linear-gradient(135deg,#7C9CBD,#5E82A8)}
+.bubble{background:#F3F7FA;border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:10px 13px;font-size:12.8px;color:var(--ink2);line-height:1.85;max-width:100%;min-width:0;flex:1;overflow-wrap:break-word}
+.chatRow.user .bubble{background:var(--brandSoft);border-color:var(--brandLine)}
+.bubble .evRef{display:inline-flex;font-size:10.5px;color:var(--brand);background:#fff;border:1px solid var(--brandLine);border-radius:5px;padding:0 6px;margin:0 2px;cursor:pointer;vertical-align:1px;white-space:nowrap}
+.bubble .evRef:hover{background:var(--brandSoft)}
+.chatDivider{display:flex;align-items:center;gap:8px;margin:6px 0 12px;color:var(--muted);font-size:11px}
+.chatDivider::before,.chatDivider::after{content:"";flex:1;height:1px;background:var(--line)}
+.chatHint{font-size:11.5px;color:var(--muted);background:#F5F7FB;border-radius:8px;padding:8px 11px;line-height:1.7;margin-bottom:12px;border:1px dashed #D3DCE8}
+
+/* 证据面板 */
+.evItem{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:10px;background:#FBFCFE;cursor:pointer;transition:.2s}
+.evItem:hover{border-color:var(--brandLine);box-shadow:var(--shadow);background:#fff}
+.evItem .eiHead{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.evItem .eiQuote{font-size:12.8px;color:var(--ink);line-height:1.8}
+.evItem .eiWhy{font-size:11.5px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);line-height:1.7}
+.evItem .eiWhy b{color:var(--brand);font-weight:600}
+.evItem.used{border-left:3px solid var(--brand)}
+.evItem.hl{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+
+/* 档案面板 */
+.arcStat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.arcStat .as{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FBFCFE}
+.arcStat .as .v{font-size:19px;font-weight:800;color:var(--brand)}
+.arcStat .as .k{font-size:11px;color:var(--muted)}
+.arcRow{display:flex;justify-content:space-between;gap:8px;font-size:12.3px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed #ECF0F6}
+.arcRow:last-child{border-bottom:none}
+.revLog{font-size:11.5px;color:var(--muted);line-height:1.8}
+.revLog li{margin-left:16px;margin-bottom:4px}
+
+/* 报告 */
+.repMeta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.repMeta .rm{background:#F7FAFD;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.repMeta .rm .k{font-size:11px;color:var(--muted)}
+.repMeta .rm .v{font-size:12.8px;font-weight:600;margin-top:2px}
+.repSec{margin-bottom:6px}
+.repSec .rsT{font-size:14px;font-weight:700;color:var(--brand2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.repSec .rsT::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--brand);transform:rotate(45deg)}
+.repSec .rsBody{font-size:13px;color:var(--ink2);line-height:1.9;padding-left:14px}
+.repSec ul{margin:4px 0 4px 4px;padding-left:16px}
+.repSec li{margin-bottom:5px}
+.repSec .evInline{font-size:11px;color:var(--brand);background:var(--brandSoft);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.repSec table{width:100%;border-collapse:collapse;font-size:12.3px}
+.repSec th,.repSec td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.repSec th{background:#F5F8FC;font-weight:600;color:var(--ink2);white-space:nowrap}
+.refTextArea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 13px;min-height:110px;resize:vertical;outline:none;font-size:13px;line-height:1.8;background:#FBFCFE}
+.refTextArea:focus{border-color:var(--brand);background:#fff}
+.refTextArea[readonly]{background:#FBFCFE;color:var(--ink2)}
+
+/* 档案阶段 */
+.histRow{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:11px;padding:13px 16px;margin-bottom:10px;cursor:pointer;transition:.2s;background:var(--card)}
+.histRow:hover{border-color:var(--brandLine);box-shadow:var(--shadow)}
+.histRow.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+.histDate{flex:0 0 62px;text-align:center}
+.histDate .d1{font-size:16px;font-weight:800;color:var(--brand2)}
+.histDate .d2{font-size:10.5px;color:var(--muted)}
+.histMain{flex:1;min-width:0}
+.histMain .h1{font-size:13.5px;font-weight:700}
+.histMain .h2{font-size:12px;color:var(--muted);margin-top:2px}
+.histArrow{color:var(--muted)}
+.detailBox{background:#F7FAFD;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:12.8px;color:var(--ink2);line-height:1.85;margin-top:10px}
+
+/* 底部控制栏 */
+#controlbar{
+  flex:0 0 62px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;
+  padding:0 18px;gap:14px;z-index:30;
+}
+.cbGroup{display:flex;align-items:center;gap:7px}
+.cbBtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink2);transition:.2s}
+.cbBtn:hover:not(:disabled){border-color:var(--brandLine);color:var(--brand);background:var(--brandSoft)}
+.cbBtn:disabled{opacity:.4;cursor:not-allowed}
+.cbBtn.main{width:46px;height:46px;background:var(--brand);color:#fff;border:none;font-size:17px}
+.cbBtn.main:hover{background:var(--brand2)}
+.pauseGlyph{display:flex;gap:4px}
+.pauseGlyph i{width:5px;height:16px;background:currentColor;border-radius:2px;display:block}
+.triPlay{width:0;height:0;border-left:14px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;display:block;margin-left:3px}
+.triBack{width:0;height:0;border-right:12px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;display:block}
+.triNext{width:0;height:0;border-left:12px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;display:block}
+#ctrlHint{flex:1;font-size:12.5px;color:var(--muted);text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stageChips{display:flex;gap:5px}
+#stageChips .sc{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--muted);transition:.2s;white-space:nowrap}
+#stageChips .sc:hover{color:var(--brand);border-color:var(--brandLine)}
+#stageChips .sc.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#stageChips .sc.done{color:var(--good);border-color:var(--goodLine);background:var(--goodSoft)}
+.spd{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:3px 8px;color:var(--muted);transition:.2s}
+.spd:hover{color:var(--brand)}
+.spd.on{background:var(--brandSoft);border-color:var(--brandLine);color:var(--brand);font-weight:700}
+
+/* 模态框 */
+#modal{position:fixed;inset:0;background:rgba(20,32,48,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}
+#modal.show{display:flex}
+.modalCard{background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:84vh;overflow-y:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(20,32,48,.3);animation:fadeIn .25s ease}
+.modalHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.modalHead .mhT{font-size:16px;font-weight:700;flex:1}
+.modalClose{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px}
+.modalClose:hover{background:#F1F4F9;color:var(--ink)}
+
+/* 浮动抽屉按钮（小屏） */
+#drawerBtn{display:none;position:fixed;right:16px;bottom:80px;width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(14,116,144,.4);z-index:60}
+@media (max-width:1100px){
+  #sidePanel{position:fixed;right:0;top:58px;bottom:62px;width:min(420px,92vw);max-width:none;transform:translateX(105%);transition:.3s;z-index:50;box-shadow:-8px 0 30px rgba(20,32,48,.15)}
+  #sidePanel.open{transform:none}
+  #drawerBtn{display:flex;align-items:center;justify-content:center}
+  .formGrid{grid-template-columns:1fr}
+  .repMeta{grid-template-columns:1fr 1fr}
+  #stageChips{display:none}
+  .tbTask .t1{max-width:160px}
+}
+/* 打印 */
+@media print{
+  body{overflow:visible;background:#fff}
+  #topbar,#controlbar,#sidePanel,#drawerBtn,.noPrint{display:none!important}
+  #workspace{display:block}
+  #mainBody{overflow:visible;padding:0}
+  .stagePad{max-width:100%}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#CBD5E3;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#AFBDD0}
+::-webkit-scrollbar-track{background:transparent}
+</style>
 </head>
 <body>
-<!-- report-kit -->
-<div class="report"><div class="report-wrap">
 
-  <header class="report-header">
-    <div class="report-header-left">
-      <span class="report-from">核心流程说明</span>
-    </div>
-    <span class="report-date" id="reportDate"></span>
-  </header>
-
-  <h1 class="report-headline">持续掌握型学习 Agent<br>核心流程与人机分工</h1>
-
-  <div class="report-intro">
-    <p><strong>一次拍照，不再是拿一道题的答案，而是启动一条能自我延续的学习闭环。</strong> 本说明基于「题伴」可演示 Demo（案例：初中数学·销售利润问题，学生小宇·人教版七上）拆解 Agent 的运转链路：从拍照上传错题，到识别薄弱点、以引导代替直答、权威溯源、变式巩固，最终更新知识档案并对家长可见。个性化辅导不是某一句更聪明的讲解，而是落在流程里的四个决策节点上，靠可更新的知识状态持续运转。</p>
+<!-- 顶部导航栏 -->
+<div id="topbar">
+  <div>
+    <div class="logo">观幼 AI</div>
   </div>
-
-  <div class="metrics-strip">
-    <div class="metrics-strip-border"></div>
-    <div class="metric" style="grid-column: span 3">
-      <div class="metric-value">42 → 86</div>
-      <div class="metric-label">目标知识点掌握度（%）</div>
-      <div class="metric-note">单次闭环后</div>
-    </div>
-    <div class="metric" style="grid-column: span 3">
-      <div class="metric-value">40 → 80</div>
-      <div class="metric-label">同类题正确率（%）</div>
-      <div class="metric-note">家长周报 · 本周</div>
-    </div>
-    <div class="metric" style="grid-column: span 3">
-      <div class="metric-value">3 → 0</div>
-      <div class="metric-label">近 30 天同类错误</div>
-      <div class="metric-note">引导后当次纠正</div>
-    </div>
-    <div class="metric" style="grid-column: span 3">
-      <div class="metric-value">2 / 2</div>
-      <div class="metric-label">变式巩固答对</div>
-      <div class="metric-note">含 1 次老错因复发并自纠</div>
-    </div>
+  <div class="tbSub">AI-Powered<br>Observation Assistant</div>
+  <span class="demoBadge">演示模式 · Mock 数据</span>
+  <div class="tbTask">
+    <div class="t1" id="tbTaskName">尚未创建观察任务</div>
+    <div class="t2" id="tbStageName">第 1 阶段 / 共 7 阶段</div>
   </div>
-
-  <hr class="report-rule">
-
-  <main class="report-body">
-
-    <!-- I. FLOWCHART -->
-    <section class="report-section">
-      <div class="section-header"><h2 class="section-heading">I. 一次完整学习闭环</h2></div>
-      <div class="section-items">
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">从「拍照错题」到「持续掌握」</h3>
-          </div>
-          <div class="item-body">
-            <p><strong>八个节点构成一条可循环的链路。</strong> 巩固不过关时回到引导环节而非直接给答案；每道新错题都从①重新进入，知识状态跨会话累积——这正是它区别于普通答疑工具的地方。</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="report-image-break">
-        <hr class="report-image-break__rule" aria-hidden="true">
-        <div class="report-image-break__body">
-          <svg viewBox="0 0 600 690" width="100%" style="max-width:560px" role="img"
-               aria-label="学习 Agent 运转流程图：拍照上传、识题与知识定位、薄弱点判断与拦截直答、选择辅导策略、引导式讲解、权威对照与溯源、变式巩固、档案更新与家长可见，其中巩固不过关回到引导环节">
-            <defs>
-              <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#333"></path>
-              </marker>
-              <marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"></path>
-              </marker>
-            </defs>
-            <g font-family="inherit">
-              <!-- connectors -->
-              <g stroke="#333" stroke-width="1.4" marker-end="url(#ah)" fill="none">
-                <line x1="220" y1="68"  x2="220" y2="98"></line>
-                <line x1="220" y1="152" x2="220" y2="182"></line>
-                <line x1="220" y1="236" x2="220" y2="266"></line>
-                <line x1="220" y1="320" x2="220" y2="350"></line>
-                <line x1="220" y1="404" x2="220" y2="434"></line>
-                <line x1="220" y1="488" x2="220" y2="518"></line>
-                <line x1="220" y1="572" x2="220" y2="602"></line>
-              </g>
-              <!-- loop back: 巩固(7) -> 引导(5) -->
-              <path d="M370,546 H505 V378 H374" stroke="#8a8a8a" stroke-width="1.3" fill="none"
-                    stroke-dasharray="5 4" marker-end="url(#ahl)"></path>
-              <text x="512" y="462" font-size="10.5" fill="#8a8a8a" text-anchor="middle" transform="rotate(90 512 462)">未过关 · 重回引导</text>
-
-              <!-- nodes -->
-              <!-- helper: each node = rect + number circle + title + actor -->
-              <!-- 1 -->
-              <rect x="70" y="16" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="42" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="46" font-size="12" text-anchor="middle" fill="#1a1a1a">1</text>
-              <text x="115" y="38" font-size="13.5" fill="#1a1a1a">拍照上传错题</text>
-              <text x="115" y="55" font-size="10.5" fill="#8a8a8a">学生 · 题目文本 / 学科 / 年级 / 教材版本</text>
-              <!-- 2 -->
-              <rect x="70" y="100" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="126" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="130" font-size="12" text-anchor="middle" fill="#1a1a1a">2</text>
-              <text x="115" y="122" font-size="13.5" fill="#1a1a1a">识题 & 知识定位</text>
-              <text x="115" y="139" font-size="10.5" fill="#8a8a8a">AI · OCR、打标、匹配知识库条目</text>
-              <!-- 3 -->
-              <rect x="70" y="184" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="210" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="214" font-size="12" text-anchor="middle" fill="#1a1a1a">3</text>
-              <text x="115" y="206" font-size="13.5" fill="#1a1a1a">薄弱点判断 · 拦截直答</text>
-              <text x="115" y="223" font-size="10.5" fill="#8a8a8a">AI + 规则 · 近 30 天记录 → 掌握度</text>
-              <!-- 4 -->
-              <rect x="70" y="268" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="294" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="298" font-size="12" text-anchor="middle" fill="#1a1a1a">4</text>
-              <text x="115" y="290" font-size="13.5" fill="#1a1a1a">选择辅导策略</text>
-              <text x="115" y="307" font-size="10.5" fill="#8a8a8a">AI · 提示 / 追问 / 变式的组合与深度</text>
-              <!-- 5 -->
-              <rect x="70" y="352" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="378" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="382" font-size="12" text-anchor="middle" fill="#1a1a1a">5</text>
-              <text x="115" y="374" font-size="13.5" fill="#1a1a1a">引导式讲解（苏格拉底式追问）</text>
-              <text x="115" y="391" font-size="10.5" fill="#8a8a8a">学生主答 · AI 逐层引导，不给最终答案</text>
-              <!-- 6 -->
-              <rect x="70" y="436" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="462" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="466" font-size="12" text-anchor="middle" fill="#1a1a1a">6</text>
-              <text x="115" y="458" font-size="13.5" fill="#1a1a1a">权威对照 · 讲解溯源</text>
-              <text x="115" y="475" font-size="10.5" fill="#8a8a8a">AI + 知识库 / 人工 · 绑定教材章节</text>
-              <!-- 7 -->
-              <rect x="70" y="520" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="546" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="550" font-size="12" text-anchor="middle" fill="#1a1a1a">7</text>
-              <text x="115" y="542" font-size="13.5" fill="#1a1a1a">变式巩固 · 防再错</text>
-              <text x="115" y="559" font-size="10.5" fill="#8a8a8a">学生 · 换情境、换问法，复现老错因</text>
-              <!-- 8 -->
-              <rect x="70" y="604" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
-              <circle cx="92" cy="630" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
-              <text x="92" y="634" font-size="12" text-anchor="middle" fill="#1a1a1a">8</text>
-              <text x="115" y="626" font-size="13.5" fill="#1a1a1a">档案更新 & 家长可见</text>
-              <text x="115" y="643" font-size="10.5" fill="#8a8a8a">规则 / 系统 · 掌握度、错因、复习调度</text>
-            </g>
-          </svg>
-          <p class="fig-caption"><span class="fig-ref">图 1</span> — 学习 Agent 从「拍照答疑」到「持续掌握」的运转闭环；虚线为巩固未过关时的回流路径。</p>
-        </div>
-        <hr class="report-image-break__rule" aria-hidden="true">
-      </div>
-    </section>
-
-    <!-- II. PERSONALIZATION NODES -->
-    <section class="report-section">
-      <div class="section-header"><h2 class="section-heading">II. 个性化辅导落在哪四个节点</h2></div>
-      <div class="section-items">
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">不是「更聪明的讲解」，而是四个决策点</h3>
-          </div>
-          <div class="item-body">
-            <p><strong>个性化由数据驱动，且每一步都可追溯到 Demo 中的具体表现。</strong></p>
-            <table class="data-table">
-              <thead>
-                <tr><th>节点</th><th>输入的个性化信号</th><th>Agent 的个性化决策</th><th>Demo 中的体现</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>② 知识定位</td>
-                  <td>题目文本 + 学科/年级 + 学生教材版本（人教版七上）</td>
-                  <td>匹配知识库条目，按学生教材版本对齐章节顺序与公式引入</td>
-                  <td>命中 KP-Math-AE-0304-02「商品销售·利润」，章节定位七上 3.4</td>
-                </tr>
-                <tr>
-                  <td>③ 薄弱判断</td>
-                  <td>近 30 天同类作答记录</td>
-                  <td>算出掌握度，低于 60% 线判为薄弱，并拦截「直接看答案」</td>
-                  <td>同类近 30 天错 3 次 → 判「薄弱·待消除」，锁定答案解析</td>
-                </tr>
-                <tr>
-                  <td>⑤ 引导干预</td>
-                  <td>历史错因假设（利润率基准混淆）+ 学生兴趣（篮球）</td>
-                  <td>决定从哪个概念切入；答错不判错，改用学生熟悉的生活场景类比让其自纠</td>
-                  <td>三个小问；答错利润率基准时用「100 元进货赚 20%」的卖水类比推翻结论</td>
-                </tr>
-                <tr>
-                  <td>⑦ 巩固选题</td>
-                  <td>本次暴露的错因 + 题型 + 兴趣情境</td>
-                  <td>选同知识点变式，贴近兴趣情境、难度递进，并定向复现老错因</td>
-                  <td>用篮球/运动服情境出题；第 2 题逆向求进价，故意复现老错因并注入针对性提示</td>
-                </tr>
-                <tr>
-                  <td>⑧ 状态更新</td>
-                  <td>巩固结果 + 最近历史</td>
-                  <td>更新掌握度、归档错因标签、按遗忘曲线排下次复习</td>
-                  <td>掌握度 42%→86%，错因「利润率基准混淆（已纠正）」，排 2 天后同类变式提醒</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- III. HUMAN vs AI -->
-    <section class="report-section">
-      <div class="section-header"><h2 class="section-heading">III. 学生、AI 各自承担什么</h2></div>
-      <div class="section-items">
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">分工原则</h3>
-          </div>
-          <div class="item-body">
-            <p><strong>AI 负责「实时理解、动态对话、个性化表达」；学生保留「思考与作答」；知识来源与质量兜底交给规则和人工，不让模型自由发挥。</strong></p>
-            <table class="data-table">
-              <thead>
-                <tr><th>环节</th><th>学生负责</th><th>AI 负责</th><th>人 / 规则护栏</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>拍照识题</td>
-                  <td>拍照上传错题</td>
-                  <td>OCR、结构化、学科/年级/章节打标</td>
-                  <td>知识库定义与映射质量治理</td>
-                </tr>
-                <tr>
-                  <td>薄弱判断</td>
-                  <td>—</td>
-                  <td>结合 30 天记录判薄弱，决定是否拦截直答</td>
-                  <td>60% 掌握线等阈值由离线数据校准</td>
-                </tr>
-                <tr>
-                  <td>引导讲解</td>
-                  <td>逐问思考、作答、自我纠正</td>
-                  <td>生成追问与提示、切换生活类比、判断卡点</td>
-                  <td>「不直接给答案」为硬规则；高风险内容降级/转人工</td>
-                </tr>
-                <tr>
-                  <td>权威对照</td>
-                  <td>可自行核对是否与教材一致</td>
-                  <td>逐条绑定教材章节 + 知识库 ID + 版本标识</td>
-                  <td>知识库授权、版本管理、内容审核</td>
-                </tr>
-                <tr>
-                  <td>变式巩固</td>
-                  <td>独立完成变式题</td>
-                  <td>按知识点与情境出题、复现老错因、判对错并提示</td>
-                  <td>题目上线前经知识点/难度/答案校验</td>
-                </tr>
-                <tr>
-                  <td>档案与家长</td>
-                  <td>—</td>
-                  <td>汇总掌握度变化、生成家长周报</td>
-                  <td>更新规则透明可审计；不拿「AI 自己说对」当唯一背书</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- IV. WHAT KEEPS IT RUNNING -->
-    <section class="report-section">
-      <div class="section-header"><h2 class="section-heading">IV. 让闭环「持续」运转的三个机制</h2></div>
-      <div class="section-items">
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">1. 可更新的知识状态</h3>
-            <span class="item-badge">状态模型</span>
-          </div>
-          <div class="item-body">
-            <p><strong>没有状态，它只是聊天机器人。</strong> 掌握度、错误模式、题型覆盖随每次作答刷新，是跨会话延续的地基。Demo 中目标知识点掌握度从 42% 更新到 86%，并标注「已加固」。</p>
-          </div>
-        </article>
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">2. 错因归档与复发拦截</h3>
-            <span class="item-badge">防再错</span>
-          </div>
-          <div class="item-body">
-            <p><strong>错因不是讲完就丢，而是落库成标签，在后续同类题里主动复现并拦截。</strong> Demo 巩固题 2 逆向求进价时，学生旧错因（对售价而非进价算比例）复发，系统不重复讲解，只注入针对性提示，学生随即自纠。</p>
-          </div>
-        </article>
-        <article class="report-item">
-          <div class="item-label">
-            <h3 class="item-title">3. 遗忘曲线复习调度</h3>
-            <span class="item-badge">持续跟进</span>
-          </div>
-          <div class="item-body">
-            <p><strong>一次学会不等于稳定掌握。</strong> 系统按掌握稳定程度排下次跟进时间（Demo 中为「2 天后同类变式」），把一次性答疑变成有节奏的持续跟进，也让家长周报里「40%→80%」这类改善证据可被反复验证。</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-  </main>
-
-</div></div>
-
-<div class="settings-wrap">
-  <div class="settings-panel" id="settingsPanel">
-    <div class="settings-header">Customize Report</div>
-    <div class="settings-swatches" id="settingsSwatches"></div>
-    <div class="settings-fonts" id="settingsFonts"></div>
+  <div class="tbRight">
+    <div id="progChips"></div>
+    <button class="miniBtn" id="btnKB" style="color:var(--brand)">📚 知识库管理</button>
+    <button class="miniBtn" id="btnReset">重置演示数据</button>
+    <div class="avatar" title="教师账号">师</div>
   </div>
-  <button class="settings-btn" id="settingsBtn" title="Customize">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-  </button>
 </div>
+
+<!-- 主体 -->
+<div id="workspace">
+  <div id="mainBody"><div class="stagePad" id="stagePad"></div></div>
+
+  <!-- 右侧 AI 助手面板 -->
+  <div id="sidePanel">
+    <div id="sideTabs">
+      <button class="tabBtn on" data-tab="agent">AI 观察助手</button>
+      <button class="tabBtn" data-tab="evidence">证据依据</button>
+      <button class="tabBtn" data-tab="archive">观察档案</button>
+    </div>
+    <div class="pane on" id="pane-agent">
+      <div class="paneBody" id="chatLog"></div>
+      <div class="paneFoot">
+        <div class="quickBtns" id="quickBtns"></div>
+        <div class="inputRow">
+          <input id="chatInput" placeholder="输入你的问题，如：幼儿遇到了什么问题？" />
+          <button id="chatSend" title="发送">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="pane" id="pane-evidence">
+      <div class="paneBody" id="evList"></div>
+      <div class="paneFoot"><div class="small">点击任意证据可定位到对应观察事件。证据均来自教师上传素材中 AI 提取、并经教师核验的原始记录。</div></div>
+    </div>
+    <div class="pane" id="pane-archive">
+      <div class="paneBody" id="arcBody"></div>
+      <div class="paneFoot"><div class="small">档案数据随教师操作实时更新，刷新浏览器后自动恢复。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部流程控制栏 -->
+<div id="controlbar">
+  <div class="cbGroup">
+    <button class="cbBtn" id="btnPrev" title="上一阶段"><span class="triBack"></span></button>
+    <button class="cbBtn main" id="btnPlay" title="播放 / 暂停自动演示"><span class="triPlay" id="playGlyph"></span></button>
+    <button class="cbBtn" id="btnNext" title="下一阶段"><span class="triNext"></span></button>
+  </div>
+  <div id="ctrlHint">提示区</div>
+  <div id="stageChips"></div>
+  <div class="cbGroup" id="spdGroup">
+    <button class="spd" data-spd="0.75">0.75×</button>
+    <button class="spd on" data-spd="1">1×</button>
+    <button class="spd" data-spd="1.5">1.5×</button>
+    <button class="spd" data-spd="2">2×</button>
+  </div>
+</div>
+
+<button id="drawerBtn" title="打开 AI 助手">🤖</button>
+
+<!-- 模态框 -->
+<div id="modal"><div class="modalCard" id="modalCard"></div></div>
+
+<script>
+"use strict";
+/* ================================================================
+   ① Mock 数据层（后续可整体替换为真实接口数据）
+   ================================================================ */
+
+/* —— 观察任务 —— */
+const OBSERVATION_TASK = {
+  name:"大班自主建构游戏观察——搭建一座能够通过小汽车的桥",
+  kindergarten:"J 幼儿园",
+  className:"大班",
+  age:"5—6 岁",
+  activityType:"自主游戏 · 建构游戏",
+  purpose:"了解幼儿在建构游戏中的问题发现、材料探索、问题解决、同伴协商与经验调整",
+  date:"11 月 24 日",
+  duration:"06:12"
+};
+const DIMENSIONS = ["问题发现与表达","材料探索与使用","问题解决与策略调整","同伴互动与协商","经验运用与变化"];
+
+/* —— 幼儿（虚构） —— */
+const CHILDREN = [
+  {name:"小宇", note:"本次观察对象"},
+  {name:"小安", note:"本次观察对象"},
+  {name:"小乐", note:"本次观察对象"}
+];
+
+/* —— 关键观察事件（Mock，由"演示案例素材"生成） —— */
+const OBSERVATION_EVENTS = [
+  { id:"E1", time:"00:32", title:"搭建启动：自主选材并尝试架桥",
+    kids:["小宇","小安","小乐"], dims:["材料探索与使用"],
+    fact:"三名幼儿从材料区自主选取长木板、方形积木和纸筒。小宇和小安将两块方形积木并列放在桥面下方作为桥墩，架上一块长木板后，小乐把小汽车放上桥面推动通过。",
+    quote:"小安：“我们来搭一座桥，让小汽车开过去。”\n小宇：“这块板子不够长，中间会空掉，要再想一下。”",
+    hypo:"三名幼儿能够围绕目标自主选择材料并进行组合搭建，并且小宇在搭建前就注意到桥面长度与桥墩间距的关系，可能表明他们对「桥要能撑住、要让车通过」有初步的结构意识。",
+    evIds:["EV1","EV2"] },
+  { id:"E2", time:"01:15", title:"桥面倾斜，小汽车掉落——发现结构问题",
+    kids:["小宇","小安","小乐"], dims:["问题发现与表达"],
+    fact:"小汽车驶上桥面后桥面向一侧倾斜，小汽车掉落。小宇蹲下观察桥墩，用手按压桥面倾斜一侧；小安说桥「歪了」；小乐把小汽车重新放回桥面再次尝试，结果相同。",
+    quote:"小安：“歪了歪了，车掉下去了。”\n小宇：“这边矮了，压下去它就往下跑。”\n小乐：“再试一次，还是掉。”",
+    hypo:"三名幼儿都注意到了「桥面倾斜」与「汽车掉落」之间的联系，并分别做出检查桥墩、描述现象、反复验证的行为，可能说明他们把结构失败当作需要解决的问题继续探索，而不是停止游戏。",
+    evIds:["EV3","EV4"] },
+  { id:"E3", time:"02:08", title:"出现两种不同的解决思路",
+    kids:["小宇","小安"], dims:["同伴互动与协商","问题解决与策略调整"],
+    fact:"小宇提出「再放一个桥墩」，并从材料区取来一块方形积木；小安不同意，认为「两个墩子隔得太远了」，主张把桥墩往中间挪。两人各自尝试说明理由，未立即达成一致，随后各自动手尝试自己的想法。",
+    quote:"小宇：“再加一个桥墩，下面多一根柱子就不歪了。”\n小安：“不是，是两个墩子隔得太远了，挪近一点就行。”",
+    hypo:"两名幼儿可能分别从「增加支撑点」（小宇）和「调整支撑结构」（小安）两个角度思考桥面倾斜问题。两种思路都指向桥梁稳定性，但策略不同；幼儿尚未通过实测比较两种方案的效果。",
+    evIds:["EV5","EV6"] },
+  { id:"E4", time:"03:05", title:"调整桥墩位置并重新架设桥面",
+    kids:["小安","小乐"], dims:["材料探索与使用","问题解决与策略调整"],
+    fact:"小安将两个桥墩向中间挪近，小乐帮忙扶稳木板重新架设。架好后小乐推动小汽车尝试通过，桥面仍有轻微晃动，但未立即掉落。",
+    quote:"小乐：“我扶着，你放。”\n小安：“好了，你开车试试。”",
+    hypo:"小安将自己提出的「缩短桥墩间距」方案转化为具体操作，并邀请同伴协助完成，可能表明其出现了把想法付诸行动以及初步分工合作的行为。",
+    evIds:["EV7"] },
+  { id:"E5", time:"04:20", title:"再次测试失败，尝试增加辅助支撑",
+    kids:["小宇","小安"], dims:["问题解决与策略调整","经验运用与变化"],
+    fact:"小汽车通过新桥面时桥面再次晃动，小汽车掉落。小宇观察后提出在桥面中间下方加支撑，两人一起将一个纸筒立在两个桥墩之间顶住桥面，随后再次测试。",
+    quote:"小宇：“中间空空的，要再顶一下。”\n小安：“用这个筒子试试。”",
+    hypo:"在「缩短间距」未能完全解决问题后，幼儿尝试引入新的支撑材料（纸筒），可能说明他们开始组合运用此前「增加支撑点」的想法与不同材料的特性，解决策略出现了调整与叠加。",
+    evIds:["EV8"] },
+  { id:"E6", time:"05:40", title:"搭建成功，讨论桥梁稳定的原因",
+    kids:["小宇","小安","小乐"], dims:["同伴互动与协商","经验运用与变化"],
+    fact:"小汽车多次平稳通过桥梁。三名幼儿蹲在桥边观察，小宇指着纸筒和桥墩数「一根、两根、三根」，小安用手比划两个桥墩的距离，随后三人继续用小汽车反复通行游戏。",
+    quote:"小宇：“你看，不掉了，因为有这么多柱子撑着。”\n小安：“墩子近了，板子就不晃了。”\n小乐：“再开一遍，再开一遍！”",
+    hypo:"幼儿把成功结果与结构特征（支撑数量、桥墩间距）联系起来并主动向同伴解释，可能反映他们对「支撑与稳定」关系的经验正在形成，且能用自己的语言表达出来。",
+    evIds:["EV9","EV10"] }
+];
+
+/* —— 观察证据（Mock，均含时间戳，可定位回事件） —— */
+const EVIDENCE_RECORDS = [
+  {id:"EV1", ev:"E1", time:"00:32", child:"小安", quote:"“我们来搭一座桥，让小汽车开过去。”", behavior:"提出搭建目标，招呼同伴开始游戏", reason:"可作为「问题发现与表达」的起始证据：幼儿能围绕材料自主提出游戏目标。"},
+  {id:"EV2", ev:"E1", time:"00:40", child:"小宇", quote:"“这块板子不够长，中间会空掉，要再想一下。”", behavior:"用手比量木板与桥墩间距后才动手架桥", reason:"小宇在动手前先关注结构关系，是「材料探索与使用」中的关键细节。"},
+  {id:"EV3", ev:"E2", time:"01:15", child:"小安", quote:"“歪了歪了，车掉下去了。”", behavior:"汽车掉落后立即指向桥面倾斜处", reason:"幼儿对结构失败的即时语言反应，证明其注意到了问题现象。"},
+  {id:"EV4", ev:"E2", time:"01:22", child:"小宇", quote:"“这边矮了，压下去它就往下跑。”", behavior:"蹲下按压桥面倾斜一侧，观察桥墩", reason:"小宇把倾斜归因到桥墩一侧变矮，体现尝试寻找问题原因的行为。"},
+  {id:"EV5", ev:"E3", time:"02:08", child:"小宇", quote:"“再加一个桥墩，下面多一根柱子就不歪了。”", behavior:"从材料区取来一块方形积木准备加桥墩", reason:"体现小宇「增加支撑点」的解决思路，与事件 3 中小安的思路形成对照。"},
+  {id:"EV6", ev:"E3", time:"02:15", child:"小安", quote:"“不是，是两个墩子隔得太远了，挪近一点就行。”", behavior:"用双手比出两个桥墩的距离并缩小", reason:"体现小安「调整支撑结构」的思路；两条证据合看才能呈现幼儿间不同的策略方向。"},
+  {id:"EV7", ev:"E4", time:"03:05", child:"小安 / 小乐", quote:"小乐：“我扶着，你放。” 小安：“好了，你开车试试。”", behavior:"小安挪动桥墩，小乐扶稳木板并负责测试", reason:"出现自然分工，是「同伴互动与协商」从讨论走向合作行为的证据。"},
+  {id:"EV8", ev:"E5", time:"04:20", child:"小宇", quote:"“中间空空的，要再顶一下。”", behavior:"提出用纸筒顶住桥面中部并与小安一起完成", reason:"策略从单一调整升级为组合支撑，是「经验运用与变化」的核心证据。"},
+  {id:"EV9", ev:"E6", time:"05:40", child:"小宇", quote:"“你看，不掉了，因为有这么多柱子撑着。”", behavior:"边数桥墩边向同伴解释成功原因", reason:"幼儿主动建立结果与结构特征的因果解释，可评估其经验表达。"},
+  {id:"EV10", ev:"E6", time:"05:52", child:"小安", quote:"“墩子近了，板子就不晃了。”", behavior:"用手比划桥墩间距并点头确认", reason:"印证小安对自己方案的反思与总结，与事件 3 的初始思路形成呼应。"}
+];
+
+/* —— 观察维度统计（供 AI 分析报告与档案使用） —— */
+const DIM_STAT = [
+  {dim:"问题发现与表达", evs:["E2","E3"], summary:"幼儿在桥面倾斜后能立即用语言和行为指出问题，并尝试归因（“这边矮了”“隔得太远了”）。"},
+  {dim:"材料探索与使用", evs:["E1","E4","E5"], summary:"从自主选材搭桥，到缩短间距、引入纸筒作辅助支撑，材料使用随问题解决逐步精细。"},
+  {dim:"问题解决与策略调整", evs:["E3","E4","E5"], summary:"先后出现「增加桥墩」「缩短间距」「加辅助支撑」三种策略，失败后均能调整方案继续尝试。"},
+  {dim:"同伴互动与协商", evs:["E3","E4","E6"], summary:"出现观点分歧（小宇 vs 小安）、自然分工（“我扶着你放”）与成功后的共同讨论。"},
+  {dim:"经验运用与变化", evs:["E5","E6"], summary:"成功后幼儿能将稳定结果与支撑数量、桥墩间距联系起来解释，经验正在形成并可用语言表达。"}
+];
+
+/* —— 学前教育知识库（来源：knowledge.md，原文逐字摘录，未作改写） ——
+   收录范围（遵循 knowledge.md 使用说明）：通用原则（跨领域）8 条 + 科学领域 12 条
+   + 标注「跨领域参考」的语言/社会条目 4 条；健康、艺术等未标注案例维度的条目
+   暂不纳入 Demo 检索范围。字段「dims」「keywords」为整理时添加的分类标签。 */
+const KNOWLEDGE_BASE = [
+  { id:"GEN-01", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"说明 · 四、实施《指南》应把握以下几个方面 · 1", title:"关注幼儿学习与发展的整体性",
+    dims:["经验运用与变化"],
+    quote:"关注幼儿学习与发展的整体性。儿童的发展是一个整体，要注重领域之间、目标之间的相互渗透和整合，促进幼儿身心全面协调发展，而不应片面追求某一方面或几方面的发展。",
+    keywords:["整体","发展","领域"] },
+  { id:"GEN-02", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"说明 · 四、实施《指南》应把握以下几个方面 · 2", title:"尊重幼儿发展的个体差异",
+    dims:["经验运用与变化"],
+    quote:"尊重幼儿发展的个体差异。幼儿的发展是一个持续、渐进的过程，同时也表现出一定的阶段性特征。每个幼儿在沿着相似进程发展的过程中，各自的发展速度和到达某一水平的时间不完全相同。要充分理解和尊重幼儿发展进程中的个别差异，支持和引导他们从原有水平向更高水平发展，按照自身的速度和方式到达《指南》所呈现的发展“阶梯”，切忌用一把“尺子”衡量所有幼儿。",
+    keywords:["差异","水平","评价","能力","发展","尺子","判断"] },
+  { id:"GEN-03", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"说明 · 四、实施《指南》应把握以下几个方面 · 3", title:"理解幼儿的学习方式和特点",
+    dims:["经验运用与变化"],
+    quote:"理解幼儿的学习方式和特点。幼儿的学习是以直接经验为基础，在游戏和日常生活中进行的。要珍视游戏和生活的独特价值，创设丰富的教育环境，合理安排一日生活，最大限度地支持和满足幼儿通过直接感知、实际操作和亲身体验获取经验的需要，严禁“拔苗助长”式的超前教育和强化训练。",
+    keywords:["经验","游戏","学习方式","直接经验","体验"] },
+  { id:"GEN-04", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"说明 · 四、实施《指南》应把握以下几个方面 · 4", title:"重视幼儿的学习品质",
+    dims:["问题解决与策略调整","经验运用与变化"],
+    quote:"重视幼儿的学习品质。幼儿在活动过程中表现出的积极态度和良好行为倾向是终身学习与发展所必需的宝贵品质。要充分尊重和保护幼儿的好奇心和学习兴趣，帮助幼儿逐步养成积极主动、认真专注、不怕困难、敢于探究和尝试、乐于想象和创造等良好学习品质。忽视幼儿学习品质培养，单纯追求知识技能学习的做法是短视而有害的。",
+    keywords:["学习品质","品质","探究","尝试","专注","不怕困难"] },
+  { id:"GEN-05", source:"knowledge.md", origin:"《幼儿园保育教育质量评估指标》",
+    section:"A1.办园方向 · B3.科学理念", title:"以游戏为基本活动 · 相信幼儿是有能力的学习者",
+    dims:["经验运用与变化"],
+    quote:"遵循幼儿身心发展规律和学前教育规律，尊重幼儿个体差异，坚持以游戏为基本活动，珍视生活和游戏的独特教育价值。\n充分尊重和保护幼儿的好奇心和探究兴趣，相信每一个幼儿都是积极主动、有能力的学习者，最大限度地支持和满足幼儿通过直接感知、实际操作和亲身体验获取经验的需要。不提前教授小学阶段的课程内容，不搞不切实际的特色课程",
+    keywords:["游戏","探究","学习者","经验"] },
+  { id:"GEN-06", source:"knowledge.md", origin:"《幼儿园保育教育质量评估指标》",
+    section:"A3.教育过程 · B7.活动组织（节选）", title:"发现和支持幼儿有意义的学习",
+    dims:["问题发现与表达","同伴互动与协商"],
+    quote:"以游戏为基本活动，确保幼儿每天有充分的自主游戏时间，因地制宜为幼儿创设游戏环境，提供丰富适宜的游戏材料，支持幼儿探究、试错、重复等行为，与幼儿一起分享游戏经验。\n发现和支持幼儿有意义的学习，采用小组或集体的形式讨论幼儿感兴趣的话题，鼓励幼儿表达自己的观点，提出问题、分析解决问题，拓展提升幼儿日常生活和游戏中的经验。",
+    keywords:["问题","表达","观点","讨论","探究","试错","经验"] },
+  { id:"GEN-07", source:"knowledge.md", origin:"《幼儿园保育教育质量评估指标》",
+    section:"A3.教育过程 · B8.师幼互动（节选）", title:"观察记录与师幼互动要求",
+    dims:["问题发现与表达","同伴互动与协商"],
+    quote:"认真观察幼儿在各类活动中的行为表现并做必要记录，根据一段时间的持续观察，对幼儿的发展情况和需要做出客观全面的分析，提供有针对性地支持。不急于介入或干扰幼儿的活动。\n善于发现各种偶发的教育契机，能抓住活动中幼儿感兴趣或有意义的问题和情境，能识别幼儿以新的方式主动学习，及时给予有效支持。\n尊重并回应幼儿的想法与问题，通过开放性提问、推测、讨论等方式，支持和拓展每一个幼儿的学习。\n理解幼儿在健康、语言、社会、科学、艺术等各领域的学习方式，尊重幼儿发展的个体差异，发现每个幼儿的优势和长处，促进幼儿在原有水平上的发展。不片面追求某一领域、某一方面的学习和发展",
+    keywords:["观察","记录","分析","提问","回应","支持","介入"] },
+  { id:"GEN-08", source:"knowledge.md", origin:"《幼儿园保育教育质量评估指标》",
+    section:"A4.环境创设 · B11.玩具材料（节选）", title:"玩具材料以低结构为主",
+    dims:["材料探索与使用"],
+    quote:"玩具材料种类丰富，数量充足，以低结构材料为主，能够保证多名幼儿同时游戏的需要。尽可能减少幼儿使用电子设备。",
+    keywords:["材料","玩具","低结构","丰富"] },
+  { id:"LAN-03", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）倾听与表达 · 目标2 愿意讲话并能清楚地表达（5~6岁）", title:"愿意讲话并能清楚地表达（跨领域参考：问题发现与表达）",
+    dims:["问题发现与表达"],
+    quote:"愿意与他人讨论问题，敢在众人面前说话。\n会说本民族或本地区的语言和普通话，发音正确清晰。少数民族聚居地区幼儿基本会说普通话。\n能有序、连贯、清楚地讲述一件事情。\n讲述时能使用常见的形容词、同义词等，语言比较生动。",
+    keywords:["表达","语言","讲述","讨论","说"] },
+  { id:"SOC-03", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）人际交往 · 目标2 能与同伴友好相处（5~6岁）", title:"能与同伴友好相处（跨领域参考：同伴互动与协商）",
+    dims:["同伴互动与协商"],
+    quote:"能想办法吸引同伴和自己一起游戏。\n活动时能与同伴分工合作，遇到困难能一起克服。\n与同伴发生冲突时能自己协商解决。\n知道别人的想法有时和自己不一样，能倾听和接受别人的意见，不能接受时会说明理由。\n不欺负别人，也不允许别人欺负自己。",
+    keywords:["合作","协商","同伴","互动","分工","冲突","想法","不同"] },
+  { id:"SOC-04", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）人际交往 · 目标2 能与同伴友好相处 · 教育建议（节选）", title:"同伴冲突的教育建议（跨领域参考：同伴互动与协商）",
+    dims:["同伴互动与协商"],
+    quote:"当幼儿与同伴发生矛盾或冲突时，指导他尝试用协商、交换、轮流玩、合作等方式解决冲突。\n幼儿园应多为幼儿提供需要大家齐心协力才能完成的活动，让幼儿在具体活动中体会合作的重要性，学习分工合作。",
+    keywords:["协商","冲突","合作","分工","同伴"] },
+  { id:"SOC-05", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）人际交往 · 目标3 具有自尊、自信、自主的表现（5~6岁）", title:"自尊自信自主的表现（跨领域参考：问题解决与策略调整）",
+    dims:["问题解决与策略调整"],
+    quote:"能主动发起活动或在活动中出主意、想办法。\n做了好事或取得了成功后还想做得更好。\n自己的事情自己做，不会的愿意学。\n主动承担任务，遇到困难能够坚持而不轻易求助。\n与别人的看法不同时，敢于坚持自己的意见并说出理由。",
+    keywords:["办法","坚持","困难","主意","想法","不同","自主"] },
+  { id:"SCI-01", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"四、科学 · 领域说明", title:"科学领域说明 · 探究与解决问题是科学学习的核心",
+    dims:["问题解决与策略调整","经验运用与变化"],
+    quote:"幼儿的科学学习是在探究具体事物和解决实际问题中，尝试发现事物间的异同和联系的过程。幼儿在对自然事物的探究和运用数学解决实际生活问题的过程中，不仅获得丰富的感性经验，充分发展形象思维，而且初步尝试归类、排序、判断、推理，逐步发展逻辑思维能力，为其它领域的深入学习奠定基础。\n幼儿科学学习的核心是激发探究兴趣，体验探究过程，发展初步的探究能力。成人要善于发现和保护幼儿的好奇心，充分利用自然和实际生活机会，引导幼儿通过观察、比较、操作、实验等方法，学习发现问题、分析问题和解决问题；帮助幼儿不断积累经验，并运用于新的学习活动，形成受益终身的学习态度和能力。\n幼儿的思维特点是以具体形象思维为主，应注重引导幼儿通过直接感知、亲身体验和实际操作进行科学学习，不应为追求知识和技能的掌握，对幼儿进行灌输和强化训练。",
+    keywords:["探究","解决","经验","问题","策略","方法","操作","积累"] },
+  { id:"SCI-02", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标1 亲近自然，喜欢探究（5~6岁）", title:"亲近自然，喜欢探究（5~6岁）",
+    dims:["问题发现与表达"],
+    quote:"对自己感兴趣的问题总是刨根问底。\n能经常动手动脑寻找问题的答案。\n探索中有所发现时感到兴奋和满足。",
+    keywords:["问题","发现","探究","答案","兴趣"] },
+  { id:"SCI-03", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标2 具有初步的探究能力（5~6岁）", title:"具有初步的探究能力（5~6岁）",
+    dims:["问题解决与策略调整","同伴互动与协商"],
+    quote:"能通过观察、比较与分析，发现并描述不同种类物体的特征或某个事物前后的变化。\n能用一定的方法验证自己的猜测。\n在成人的帮助下能制定简单的调查计划并执行。\n能用数字、图画、图表或其他符号记录。\n探究中能与他人合作与交流。",
+    keywords:["方法","验证","猜测","比较","观察","记录","合作","交流","探究"] },
+  { id:"SCI-04", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标2 · 教育建议2", title:"支持幼儿动手动脑解决问题、验证猜想",
+    dims:["问题发现与表达","问题解决与策略调整"],
+    quote:"支持和鼓励幼儿在探究的过程中积极动手动脑寻找答案或解决问题。如：\n鼓励幼儿根据观察或发现提出值得继续探究的问题，或成人提出有探究意义且能激发幼儿兴趣的问题。如：皮球、轮胎、竹筒等物体滚动时都走直线吗？怎样让橡皮泥球浮在水面上？\n支持和鼓励幼儿大胆联想、猜测问题的答案，并设法验证。如：玩风车时，鼓励幼儿猜测风车转动方向及速度快慢的原因和条件，并实际去验证。\n支持、引导幼儿学习用适宜的方法探究和解决问题，或为自己的想法收集证据。如：想知道院子里有多少种植物，可以进行实地调查；想知道球在平地上还是在斜坡上滚得快，可以动手试一试；想证明影子的方向与太阳的位置有关，可以做个小实验进行验证等。",
+    keywords:["策略","依据","解决","验证","猜测","证据","方法","问题"] },
+  { id:"SCI-05", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标2 · 教育建议3（节选）", title:"支持幼儿与同伴合作探究与分享交流",
+    dims:["同伴互动与协商"],
+    quote:"支持幼儿与同伴合作探究与分享交流，引导他们在交流中尝试整理、概括自己探究的成果，体验合作探究和发现的乐趣。如一起讨论和分享自己的问题与发现，一起想办法收集资料和验证猜测。",
+    keywords:["合作","交流","同伴","讨论","分享","协商"] },
+  { id:"SCI-06", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标2 · 教育建议4", title:"帮助幼儿回顾探究过程",
+    dims:["经验运用与变化","问题解决与策略调整"],
+    quote:"帮助幼儿回顾自己探究过程，讨论自己做了什么，怎么做的，结果与计划目标是否一致，分析一下原因以及下一步要怎样做等。",
+    keywords:["经验","回顾","反思","原因","目标","变化"] },
+  { id:"SCI-07", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标3 在探究中认识周围事物和现象（5~6岁）", title:"认识物体的结构与功能关系（5~6岁）",
+    dims:["材料探索与使用"],
+    quote:"能察觉到动植物的外形特征、习性与生存环境的适应关系。\n能发现常见物体的结构与功能之间的关系。\n能探索并发现常见的物理现象产生的条件或影响因素，如影子、沉浮等。\n感知并了解季节变化的周期性，知道变化的顺序。\n初步了解人们的生活与自然环境的密切关系，知道尊重和珍惜生命，保护环境。",
+    keywords:["材料","结构","功能","物体","探索","稳定"] },
+  { id:"SCI-08", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（一）科学探究 · 目标3 · 教育建议（节选）", title:"提供丰富材料，支持探索材料特性与结构",
+    dims:["材料探索与使用"],
+    quote:"给幼儿提供丰富的材料和适宜的工具，支持幼儿在游戏过程中探索并感知常见物质、材料的特性和物体的结构特点。\n引导幼儿根据常见物质、材料的特性和物体的结构特点，推测和证实它们的用途。如：带轮子的物体方便移动；不同用途的车辆有不同的结构等等。",
+    keywords:["材料","特性","结构","工具","探索","推测","用途"] },
+  { id:"SCI-09", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（二）数学认知 · 目标1 初步感知生活中数学的有用和有趣（5~6岁）", title:"感知数学的有用和有趣（5~6岁）",
+    dims:["问题解决与策略调整"],
+    quote:"能发现事物简单的排列规律，并尝试创造新的排列规律。\n能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。",
+    keywords:["方法","解决","规律","数学","乐趣"] },
+  { id:"SCI-10", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（二）数学认知 · 目标2 感知和理解数、量及数量关系（5~6岁）", title:"感知和理解数、量及数量关系（5~6岁）",
+    dims:["问题解决与策略调整"],
+    quote:"初步理解量的相对性。\n借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。\n能通过实物操作或其它方法进行10以内的加减运算。\n能用简单的记录表、统计图等表示简单的数量关系。",
+    keywords:["数量","操作","测量","距离","比较"] },
+  { id:"SCI-11", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（二）数学认知 · 目标3 感知形状与空间关系（5~6岁）", title:"感知形状与空间关系（5~6岁）",
+    dims:["材料探索与使用"],
+    quote:"能用常见的几何形体有创意地拼搭和画出物体的造型。\n能按语言指示或根据简单示意图正确取放物品。\n能辨别自己的左右。",
+    keywords:["形状","空间","拼搭","位置","距离"] },
+  { id:"SCI-12", source:"knowledge.md", origin:"《3-6岁儿童学习与发展指南》",
+    section:"（二）数学认知 · 目标3 · 教育建议1（节选）", title:"鼓励用各种形状材料进行建构游戏",
+    dims:["材料探索与使用"],
+    quote:"鼓励和支持幼儿用积木、纸盒、拼板等各种形状材料进行建构游戏或制作活动。如用长方形的纸盒加两个圆形瓶盖制作“汽车”。",
+    keywords:["材料","积木","建构","拼搭","游戏"] }
+];
+
+/* —— 预设多轮 AI 对话脚本（自动演示第 5 阶段使用） —— */
+const AI_SCRIPT = [
+  {who:"user", text:"你认为这两个幼儿的想法有什么不同？"},
+  {who:"ai", text:"从当前观察记录来看，两个幼儿可能从不同角度思考桥面倾斜的问题：\n\n① 小宇提出“再加一个桥墩”（02:08），关注的是【增加支撑点的数量】；\n② 小安提出“两个墩子隔得太远了，挪近一点”（02:15），关注的是【调整支撑结构的分布】。\n\n两者的思路都指向桥梁稳定性，但策略方向不同。\n\n建议进一步观察：两个幼儿后续是否会实际比较两种方案的效果？是否会根据测试结果调整自己的想法？"},
+  {who:"user", text:"从这个过程能看出幼儿的问题解决能力吗？"},
+  {who:"ai", text:"目前只能做出【有限度的推断】，还不宜下能力结论：\n\n✔ 已经观察到的：两名幼儿面对桥面倾斜，均提出了自己的解决策略（02:08、02:15）；小安的方案被实际执行（03:05）；失败后小宇补充了新支撑思路（04:20）。\n\nⓘ 尚待验证的：幼儿是否能主动比较不同方案、能否把成功原因与结构特征稳定地联系起来——这些只在片段中部分出现。\n\n基于单次观察，更稳妥的说法是：两名幼儿表现出【面向问题调整策略的行为】，这与其后成功搭建的过程相吻合，但作为发展水平的判断证据还不够充分，建议结合后续观察再作结论。"},
+  {who:"user", text:"我觉得小安的方案更有效，因为他缩短间距之后桥稳了很多。"},
+  {who:"ai", text:"您的判断有观察依据：03:05 小安缩短桥墩间距后，桥面“仍有轻微晃动，但未立即掉落”，确实出现了改善。\n\n不过有两个细节也许值得一起再看看：\n① 该次测试后汽车最终还是掉了（04:20 前后），改善可能是部分的；\n② 最终成功（05:40）同时包含“缩短间距 + 纸筒辅助支撑”两个调整，难以单独归因于间距。\n\n如果要验证“间距”这一因素，后续观察中可以留意：幼儿是否会在仅调整间距（不加支撑）的情况下测试桥梁？"},
+  {who:"user", text:"我还可以进一步观察什么？"},
+  {who:"ai", text:"结合本次已核验的证据，建议后续重点观察 3 个方向：\n\n① 方案比较：幼儿是否会主动比较「增加桥墩」「缩短间距」「加辅助支撑」几种做法的效果差别；\n② 失败反应：遇到建构失败时，是坚持原方案、调整方案，还是放弃任务——可与本次“反复测试—调整”的表现对照；\n③ 协商整合：三名幼儿在出现不同意见时，能否整合彼此思路（本次小宇与小安的分歧最终以两种方法并用告终，值得确认这是协商结果还是平行尝试）。"}
+];
+
+/* —— 快捷提问 —— */
+const QUICK_QUESTIONS = [
+  "帮我分析这个游戏事件",
+  "幼儿遇到了什么问题？",
+  "幼儿尝试了哪些解决方法？",
+  "这里体现了哪些可能的学习经验？",
+  "我还可以进一步观察什么？",
+  "幼儿的问题解决策略有专业依据吗？"
+];
+
+/* —— 历史观察档案（持续追踪，虚构） —— */
+const OBSERVATION_ARCHIVE = [
+  {date:"11-10", title:"自主建构游戏观察——给小汽车搭一个停车场",
+    theme:"建构游戏 · 停车场", kids:"小宇、小安",
+    brief:"幼儿用积木围合出停车场区域，遇到「车位太小车停不下」的问题，通过拆除重围解决。",
+    followup:"幼儿对空间大小的估计是否更准确？是否开始提前规划再动手？"},
+  {date:"11-17", title:"自主建构游戏观察——高架桥的引桥怎么接",
+    theme:"建构游戏 · 高架桥", kids:"小宇、小安、小乐",
+    brief:"幼儿尝试把平桥与「高架」连接，出现坡道塌落问题，用叠放积木增加坡道支撑。",
+    followup:"幼儿是否会主动比较不同连接方式？坡道支撑经验是否会迁移到本次搭桥任务？"},
+  {date:"11-24", title:"自主建构游戏观察——搭建一座能够通过小汽车的桥（本次）",
+    theme:"建构游戏 · 搭桥", kids:"小宇、小安、小乐",
+    brief:"幼儿经历「搭建—失败—提出不同方案—调整支撑—成功并解释原因」的完整问题解决过程。",
+    followup:"后续观察方案比较行为、失败反应与协商整合能力（见本次报告「后续观察建议」）。"}
+];
+
+/* —— 报告固定文案（教师反思引导语、后续建议候选） —— */
+const REFLECTION_PROMPTS = ["本次观察中最值得关注的事件是什么？","哪些行为超出了你原来的预期？","哪些问题还没有得到充分解释？","下一次观察需要重点关注什么？"];
+const NEXT_SUGGESTIONS = [
+  "后续观察幼儿是否会主动比较「增加桥墩」「缩短间距」「加辅助支撑」几种做法的稳定性差别（可在材料区同时提供三种材料引出比较机会）。",
+  "关注幼儿在遇到建构失败时，是否会主动调整原有方案而非重复尝试——可与本次「反复测试—调整—成功」的过程对照。",
+  "关注幼儿在同伴协商中能否整合不同建构思路：本次小宇（增加支撑点）与小安（缩短间距）的方案最终并用，值得确认这是协商结果还是平行尝试。"
+];
+
+/* —— 各阶段导航文案 —— */
+const STAGES = [
+  {short:"创建任务", name:"创建观察任务"},
+  {short:"导入素材", name:"导入观察素材"},
+  {short:"AI 分析", name:"AI 智能分析"},
+  {short:"事件时间线", name:"观察事件时间线与证据"},
+  {short:"AI 分析对话", name:"AI 辅助分析与深度对话"},
+  {short:"观察报告", name:"生成观察分析报告"},
+  {short:"观察档案", name:"观察档案与持续追踪"}
+];
+
+/* —— AI 助手系统提示词（演示用，接入真实模型时随 prompt 下发） —— */
+const AGENT_SYSTEM_PROMPT = `你是观幼 AI 的观察分析助手，服务于幼儿园教师。
+原则一：以观察证据为基础，分析尽量引用行为、语言、时间戳与事件编号。
+原则二：事实与解释分离，明确区分「客观观察事实 / AI 分析假设 / 教师专业判断 / 后续观察建议」。
+原则三：避免过度推断，不凭单一事件断言幼儿的稳定能力、个性或发展水平。
+原则四：支持教师专业判断，通过追问、比较、整理证据帮助教师思考，不替代教师决策。
+原则五：结合学前教育与游戏、建构活动、问题解决、同伴互动的专业知识回答。
+原则六：保持证据可追溯，重要结论关联已确认事件；证据不足时明确说明。
+（本提示词在 Demo 中以规则引擎模拟生效，接入真实大模型时原样下发。）`;
+/* ================================================================
+   ② 演示引擎：可中止 / 可暂停的异步时间线
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const ERR_ABORT = new Error("abort");
+const ABORT = { v: 0 };
+function bump(){ ABORT.v++; return ABORT.v; }
+
+const STATE = { i:0, paused:false, done:false, alive:false, auto:false };
+const CTRL = { spd:1 };
+
+function sleep(ms){
+  const t = ABORT.v;
+  let d = Math.max(0, ms / CTRL.spd);
+  return new Promise((res, rej) => {
+    const tick = () => {
+      if(ABORT.v !== t){ rej(ERR_ABORT); return; }
+      if(STATE.paused){ setTimeout(tick, 40); return; }
+      d -= 40;
+      if(d <= 0) res(); else setTimeout(tick, 40);
+    };
+    tick();
+  });
+}
+
+/* 打字机：暂停时冻结，跳段时中止 */
+async function ty(el, text, cps){
+  cps = cps || 30;
+  const t = ABORT.v;
+  el.textContent = "";
+  let i = 0;
+  return new Promise((res, rej) => {
+    const last = () => {
+      if(ABORT.v !== t){ rej(ERR_ABORT); return; }
+      if(STATE.paused){ setTimeout(last, 40); return; }
+      const adv = Math.max(1, Math.round((cps * CTRL.spd) / 50));
+      i = Math.min(text.length, i + adv);
+      el.textContent = text.slice(0, i);
+      const box = el.closest(".paneBody, #mainBody");
+      if(box) box.scrollTop = box.scrollHeight;
+      if(i >= text.length) res(); else setTimeout(last, 18);
+    };
+    last();
+  });
+}
+
+function setPaused(p){ STATE.paused = p; paintPlay(); }
+function paintPlay(){
+  const g = $("playGlyph");
+  if(!g) return;
+  if(STATE.alive && !STATE.paused){
+    g.className = "pauseGlyph"; g.innerHTML = "<i></i><i></i>"; g.style.borderLeft = "none";
+  } else {
+    g.className = "triPlay"; g.innerHTML = ""; g.style.borderLeft = "3px solid transparent";
+  }
+}
+function hint(html){ $("ctrlHint").innerHTML = html; }
+
+function renderTop(i){
+  STATE.i = i;
+  $("tbStageName").textContent = `第 ${i+1} 阶段 / 共 ${STAGES.length} 阶段 · ${STAGES[i].name}`;
+  document.querySelectorAll("#progChips .pdot").forEach((d,k)=>{
+    d.classList.toggle("done", k < i);
+    d.classList.toggle("on", k === i);
+  });
+  document.querySelectorAll("#stageChips .sc").forEach((c,k)=>{
+    c.classList.toggle("on", k === i);
+    c.classList.toggle("done", k < i);
+  });
+}
+function setTab(name){
+  document.querySelectorAll("#sideTabs .tabBtn").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  ["agent","evidence","archive"].forEach(k=>{
+    const p = $("pane-"+k); if(p) p.classList.toggle("on", k===name);
+  });
+}
+
+function goStage(i, runDemo){
+  i = Math.max(0, Math.min(STAGES.length-1, i));
+  bump();
+  STATE.paused = false; STATE.done = false; STATE.alive = false;
+  renderTop(i);
+  PERSIST.stage = i; saveState();
+  const run = STAGE_ENTER[i];
+  run();
+  paintPlay();
+  if(runDemo === true){
+    STATE.auto = true;
+    hint(`自动演示：第 ${i+1} 阶段「${STAGES[i].name}」`);
+    const my = ABORT.v;
+    Promise.resolve().then(()=> STAGE_RUN[i]())
+      .catch(err=>{ if(err !== ERR_ABORT) console.error(err); })
+      .then(()=>{ if(ABORT.v === my && STATE.i === i){ finishStage(); } });
+  } else {
+    hint(STAGE_HINT[i] || "");
+  }
+}
+function finishStage(){
+  STATE.alive = false; STATE.done = true;
+  setPaused(true);
+  if(STATE.i < STAGES.length - 1){
+    hint(`第 ${STATE.i+1} 阶段演示完成，点击 ▶ 进入下一阶段`);
+  } else {
+    hint("全部 7 个阶段演示完成。可点击「重置演示数据」重新开始，或手动查看各阶段内容。");
+  }
+  paintPlay();
+}
+function playPause(){
+  if(STATE.done){ nextStage(); return; }
+  if(STATE.alive && !STATE.paused){ setPaused(true); hint("自动演示已暂停，点击 ▶ 继续"); return; }
+  if(STATE.paused){ setPaused(false); return; }
+  /* 未在运行：以自动演示方式重跑当前阶段 */
+  goStage(STATE.i, true);
+}
+function prevStage(){ goStage(STATE.i - 1); }
+function nextStage(){ goStage(STATE.i + 1); }
+function setSpd(v){
+  CTRL.spd = v;
+  document.querySelectorAll(".spd").forEach(b=> b.classList.toggle("on", Number(b.dataset.spd)===v));
+}
+function startFullDemo(){ goStage(0, true); }
+function stopAuto(){ STATE.auto = false; }
+
+/* ================================================================
+   ③ UI 渲染助手
+   ================================================================ */
+function setMain(html){
+  $("stagePad").innerHTML = html;
+  $("mainBody").scrollTop = 0;
+  return $("stagePad");
+}
+function addMain(html){
+  const pad = $("stagePad");
+  pad.insertAdjacentHTML("beforeend", html);
+  return pad.lastElementChild;
+}
+const by = sel => $("stagePad").querySelector(sel);
+const byAll = sel => [...$("stagePad").querySelectorAll(sel)];
+function scrollChat(){ const b = $("chatLog"); if(b) b.scrollTop = b.scrollHeight; }
+
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function nl2br(s){ return esc(s).replace(/\n/g,"<br>"); }
+function evRef(evId){ return `<span class="evRef" data-ev="${evId}" onclick="jumpToEvent('${evId}')">${evId}</span>`; }
+
+/* —— AI 聊天 —— */
+function clearChat(){ $("chatLog").innerHTML = ""; }
+function newBubble(who, label){
+  const row = document.createElement("div");
+  row.className = "chatRow " + (who==="user" ? "user" : "");
+  row.innerHTML = `<div class="speaker">${who==="user" ? "师" : (label||"AI")}</div><div class="bubble"></div>`;
+  $("chatLog").appendChild(row);
+  scrollChat();
+  return row.querySelector(".bubble");
+}
+async function say(who, text, html){
+  const b = newBubble(who);
+  if(html){ b.innerHTML = html; scrollChat(); return b; }
+  await ty(b, text, 90);
+  return b;
+}
+function chatDivider(t){
+  const d = document.createElement("div");
+  d.className = "chatDivider"; d.textContent = t;
+  $("chatLog").appendChild(d); scrollChat();
+}
+/* 恢复历史对话（localStorage） */
+function restoreChat(){
+  if(!PERSIST.chat.length) return;
+  PERSIST.chat.forEach(m=>{
+    const b = newBubble(m.who);
+    b.innerHTML = m.html;
+  });
+  scrollChat();
+}
+
+/* —— 侧栏日志（AI 分析阶段） —— */
+function logLine(text, cls){
+  const d = document.createElement("div");
+  d.className = "chatRow";
+  d.innerHTML = `<div class="speaker">AI</div><div class="bubble">${text}</div>`;
+  $("chatLog").appendChild(d); scrollChat();
+}
+
+/* —— 模态框 —— */
+function openModal(html){
+  $("modalCard").innerHTML = `<div class="modalHead"><div class="mhT" id="mhTitle"></div><button class="modalClose" onclick="closeModal()">✕</button></div><div id="modalBody">${html}</div>`;
+  $("modal").classList.add("show");
+}
+function modalTitle(t){ const el=$("mhTitle"); if(el) el.textContent = t; }
+function closeModal(){ $("modal").classList.remove("show"); }
+
+/* —— 档案 / 证据 / 报告的右侧面板渲染 —— */
+function renderEvidencePanel(hlEv){
+  const list = EVIDENCE_RECORDS.map(e=>{
+    const ev = OBSERVATION_EVENTS.find(x=>x.id===e.ev);
+    const used = PERSIST.chat.join("").includes(e.id);
+    const st = getEvState(e.ev);
+    return `<div class="evItem ${used?"used":""}" data-ev="${e.ev}" onclick="jumpToEvent('${e.ev}')">
+      <div class="eiHead">
+        <span class="tagChip">${e.id}</span>
+        <span class="evTime" style="cursor:default">${e.time}</span>
+        <span class="tagChip gray">${e.child}</span>
+        <span class="tagChip ${st.status==="confirmed"?"g":(st.status==="edited"?"":"w")}">${ev?ev.id:""} · ${st.status==="confirmed"?"已核验":(st.status==="edited"?"教师已修订":(st.deleted?"已删除":"待核验"))}</span>
+      </div>
+      <div class="eiQuote">${nl2br(e.quote)}</div>
+      <div class="small">可观察行为：${e.behavior}</div>
+      <div class="eiWhy"><b>AI 引用原因：</b>${e.reason}</div>
+    </div>`;
+  }).join("");
+  /* —— 知识依据区域：显示最近一次 AI 回答引用的知识卡片 —— */
+  const kbSec = `
+  <div class="card" style="border:1px solid var(--brandLine);background:linear-gradient(180deg,#F2F9FB,#fff)">
+    <div class="sTitle">知识依据 <span class="tagChip">知识库原文</span><span class="small">来自知识库检索，与上方观察证据相互独立</span></div>
+    ${LAST_KB_REF.length ? LAST_KB_REF.map(k=>`
+      <div class="evItem" style="cursor:pointer" onclick="toggleKBExpand('${k.id}')">
+        <div class="eiHead">
+          <span class="tagChip">${k.id}</span>
+          <span class="tagChip gray">${k.origin}</span>
+          ${k.dims.map(d=>`<span class="tagChip w">${d}</span>`).join("")}
+        </div>
+        <div style="font-weight:600;font-size:12.8px">${k.title}</div>
+        <div class="small">章节：${k.section}</div>
+        <div class="quoteBox" id="kbq-${k.id}" style="display:${KB_EXPANDED.has(k.id)?"block":"none"};margin-top:6px">「${k.quote}」<div class="small" style="margin-top:4px">—— 知识库原文 · 出处：${k.origin} · ${k.id}</div></div>
+        <div class="small" style="margin-top:5px;color:var(--brand)">${KB_EXPANDED.has(k.id)?"▲ 收起原文":"▼ 点击展开原文"}</div>
+      </div>`).join("") : `<div class="small">本次回答未引用知识卡片。AI 回答时会按关键词与当前选中事件自动检索知识库（知识库内容见顶栏「知识库管理」）。</div>`}
+  </div>`;
+  $("evList").innerHTML = list + kbSec;
+}
+function toggleKBExpand(id){
+  KB_EXPANDED.has(id) ? KB_EXPANDED.delete(id) : KB_EXPANDED.add(id);
+  renderEvidencePanel();
+}
+function jumpToEvent(evId){
+  if(STATE.i !== 3){ stopAuto(); goStage(3); }
+  setTimeout(()=>{
+    const card = by(`#evcard-${evId}`);
+    if(!card) return;
+    byAll(".evCard").forEach(c=>c.classList.remove("hl","open"));
+    card.classList.add("hl","open");
+    card.scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(()=>card.classList.remove("hl"), 2200);
+    if(window.innerWidth <= 1100) $("sidePanel").classList.remove("open");
+  }, 120);
+}
+function renderArchivePanel(){
+  const evs = OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted);
+  const confirmed = evs.filter(e=>getEvState(e.id).status==="confirmed"||getEvState(e.id).status==="edited").length;
+  const edited = evs.filter(e=>getEvState(e.id).status==="edited").length;
+  const revised = evs.filter(e=>getEvState(e.id).descEdited).length;
+  $("arcBody").innerHTML = `
+  <div class="card">
+    <div class="sTitle">观察任务信息</div>
+    <div class="arcRow"><span>任务名称</span><b style="text-align:right;max-width:60%">${esc(PERSIST.task.name || "未创建")}</b></div>
+    <div class="arcRow"><span>园所 / 班级</span><b>${esc(PERSIST.task.kindergarten||"-")} · ${esc(PERSIST.task.className||"-")}</b></div>
+    <div class="arcRow"><span>年龄段 / 类型</span><b>${esc(PERSIST.task.age||"-")} · ${esc(PERSIST.task.activityType||"-")}</b></div>
+    <div class="arcRow"><span>观察对象</span><b>${CHILDREN.map(c=>c.name).join("、")}</b></div>
+  </div>
+  <div class="arcStat">
+    <div class="as"><div class="v" id="arcEvCount">${evs.length}</div><div class="k">有效关键事件</div></div>
+    <div class="as"><div class="v" id="arcOkCount">${confirmed}<small style="font-size:11px;color:var(--muted)"> / ${evs.length}</small></div><div class="k">教师已核验</div></div>
+    <div class="as"><div class="v">${PERSIST.evidence.length}</div><div class="k">关联证据条数</div></div>
+    <div class="as"><div class="v">${edited + revised}</div><div class="k">教师修订记录</div></div>
+  </div>
+  <div class="card">
+    <div class="sTitle">核验进度 <span class="tagChip ${confirmed===evs.length&&evs.length?"g":"w"}">${evs.length?Math.round(confirmed/evs.length*100):0}%</span></div>
+    ${OBSERVATION_EVENTS.map(e=>{const s=getEvState(e.id); return `<div class="arcRow"><span>${e.id} · ${e.title.length>14?e.title.slice(0,14)+"…":e.title}</span><span class="tagChip ${s.deleted?"r":(s.status==="confirmed"?"g":(s.status==="edited"?"":"w"))}">${s.deleted?"已删除":(s.status==="confirmed"?"已核验":(s.status==="edited"?"已修订":"待核验"))}</span></div>`;}).join("")}
+  </div>
+  <div class="card">
+    <div class="sTitle">教师修订与补充记录</div>
+    <ul class="revLog" id="revLog">${revisionsHTML() || "<li style='list-style:none;margin-left:0'>暂无修订记录</li>"}</ul>
+  </div>
+  <div class="card">
+    <div class="sTitle">AI 分析对话摘要</div>
+    <div class="small" style="line-height:1.8">${PERSIST.chat.length ? `已进行 ${Math.ceil(PERSIST.chat.filter(m=>m.who==="user").length)} 轮对话，重点围绕 ${PERSIST.focusEvent||"E3"} 的问题解决与同伴协商分析。` : "尚未开始 AI 对话。进入第 5 阶段后可与 AI 围绕具体事件展开分析。"}</div>
+  </div>
+  <div class="card">
+    <div class="sTitle">已生成报告</div>
+    <div class="small" style="line-height:1.8">${PERSIST.report.saved ? `✔ 观察报告已生成并保存（${PERSIST.report.savedAt}），可在第 6 阶段查看、打印。` : "尚未生成观察报告。完成事件核验后可在第 6 阶段一键生成。"}</div>
+    ${PERSIST.report.saved?`<div class="btnRow" style="margin-top:10px"><button class="btn sec sm noPrint" onclick="goStage(5)">查看报告</button></div>`:""}
+  </div>`;
+}
+function revisionsHTML(){
+  const rows = PERSIST.revisions.map(r=>`<li>[${r.at}] ${r.text}</li>`).join("");
+  return rows;
+}
+/*__UI__*/
+/* ================================================================
+   ④ 业务状态（localStorage 持久化）
+   ================================================================ */
+const LS_KEY = "guanyou_ai_demo_state_v1";
+let PERSIST = loadState();
+
+function defaultPersist(){
+  const events = {};
+  OBSERVATION_EVENTS.forEach(e=>{ events[e.id] = {status:"pending", deleted:false, desc:null, note:null, descEdited:false}; });
+  return { taskCreated:false, task:{}, events, evidence:[], revisions:[], chat:[], focusEvent:"E3",
+           analyzed:false, report:{reflection:"", saved:false, savedAt:null}, stage:0 };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultPersist();
+    const s = JSON.parse(raw);
+    const d = defaultPersist();
+    // 兼容合并，避免旧结构缺字段
+    return Object.assign(d, s, {events: Object.assign(d.events, s.events||{})});
+  }catch(e){ return defaultPersist(); }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(PERSIST)); }catch(e){}
+}
+function getEvState(id){
+  if(!PERSIST.events[id]) PERSIST.events[id] = {status:"pending", deleted:false, desc:null, note:null, descEdited:false};
+  return PERSIST.events[id];
+}
+function addRevision(text){
+  PERSIST.revisions.unshift({at:new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}), text});
+  renderArchivePanel();
+}
+function resetAll(){
+  if(!confirm("确定要重置演示数据吗？将清空全部任务、核验、对话与报告记录。")) return;
+  localStorage.removeItem(LS_KEY);
+  PERSIST = defaultPersist();
+  location.reload();
+}
+function toast(msg, ok){
+  const t = document.createElement("div");
+  t.textContent = msg;
+  t.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:"+(ok?"var(--good)":"var(--danger)")+";color:#fff;padding:9px 20px;border-radius:22px;font-size:13px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.22);animation:fadeIn .25s";
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2400);
+}
+
+/* —— 模拟桥体场景 SVG（演示占位画面） —— */
+function sceneSVG(stage){
+  const blockN = stage>=3 ? 3 : 2;
+  let piers = "";
+  for(let i=0;i<blockN;i++){
+    const x = 120 + i*140;
+    piers += `<rect x="${x}" y="230" width="46" height="60" fill="#C97F45" rx="3"/>`;
+    if(i<blockN-1 && stage>=5) piers += `<rect x="${x+93}" y="212" width="26" height="78" fill="#C15B4B" rx="5"/>`;
+  }
+  const carX = stage>=6 ? 200 : 40;
+  const carY = stage===2 ? 292 : 250;
+  const rot = stage===2 ? 8 : 0;
+  return `<svg viewBox="0 0 520 320" style="width:100%;display:block">
+    <rect width="520" height="320" fill="#CFE3EF"/>
+    <rect y="290" width="520" height="30" fill="#E2D5B2"/>
+    ${piers}
+    <rect x="100" y="238" width="320" height="12" rx="3" fill="#C98A4B" transform="rotate(${stage===2?-4:0} 260 244)"/>
+    <g transform="translate(${carX} ${carY}) rotate(${rot})">
+      <rect width="52" height="16" rx="5" fill="#3E7CB1"/>
+      <rect x="12" y="-9" width="26" height="10" rx="4" fill="#5E9BC9"/>
+      <circle cx="12" cy="18" r="8" fill="#26313D"/><circle cx="40" cy="18" r="8" fill="#26313D"/>
+    </g>
+    ${stage===2?'<text x="380" y="60" font-size="15" fill="#B05252">✕ 桥面倾斜，汽车掉落</text>':""}
+    ${stage>=6?'<text x="330" y="60" font-size="14" fill="#2E9E6B">✔ 小汽车平稳通过</text>':""}
+  </svg>`;
+}
+
+/* ================================================================
+   ⑤ 七个阶段：ENTER（渲染静态可交互页面）+ RUN（自动演示脚本）
+   ================================================================ */
+const STAGE_ENTER = [];
+const STAGE_RUN   = [];
+const STAGE_HINT  = [
+  "填写或载入观察任务表单，点击「创建观察任务」进入下一阶段；也可点击「▶ 开始产品演示」自动播放完整流程。",
+  "可拖拽或点击上传本地素材（浏览器内本地预览），或点击「使用演示案例」载入预设建构游戏素材。",
+  "点击「开始 AI 分析」查看模拟分析过程——Demo 中为预设 Mock 数据，非真实视频识别。",
+  "逐条复核 AI 提取的关键事件：可确认、修改、删除、添加补充记录，支持按幼儿和维度筛选。",
+  "选中一个事件后与 AI 助手多轮对话分析；支持快捷提问与自由输入。",
+  "基于已核验事件与对话生成结构化报告，可编辑、保存、打印。",
+  "查看本次观察档案与跨日期的持续追踪记录。"
+];
+
+/* ————— 阶段 1：创建观察任务 ————— */
+STAGE_ENTER[0] = function(){
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "尚未创建观察任务";
+  const t = PERSIST.task;
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">开始一次新的观察</div>
+    <div class="pageSub">观幼 AI 帮助教师从原始素材到观察档案，形成完整的观察支持闭环。AI 不替代教师观察，也不替教师判断幼儿发展水平。</div>
+  </div>
+  <div class="card">
+    <div class="btnRow" style="margin:0 0 16px">
+      <button class="btn pri" onclick="startFullDemo()">▶ 开始产品演示（约 4 分钟）</button>
+      <button class="btn ghost" onclick="loadDemoTask()">载入演示案例</button>
+    </div>
+    <div class="sTitle">观察任务信息 <span class="tagChip gray">带 * 为必填</span></div>
+    <div class="formGrid">
+      <div class="formItem full"><label>观察任务名称 *</label><input id="tName" placeholder="如：大班自主建构游戏观察——搭建一座能够通过小汽车的桥" value="${esc(t.name||"")}"></div>
+      <div class="formItem"><label>幼儿园名称</label><input id="tKg" value="${esc(t.kindergarten||"")}" placeholder="J 幼儿园"></div>
+      <div class="formItem"><label>班级名称</label><input id="tClass" value="${esc(t.className||"")}" placeholder="大班"></div>
+      <div class="formItem"><label>年龄段</label>
+        <select id="tAge"><option ${t.age==="3—4 岁"?"selected":""}>3—4 岁</option><option ${t.age==="4—5 岁"?"selected":""}>4—5 岁</option><option ${(!t.age||t.age==="5—6 岁")?"selected":""}>5—6 岁</option></select></div>
+      <div class="formItem"><label>游戏活动类型</label>
+        <select id="tAct"><option ${(!t.activityType||t.activityType.includes("建构"))?"selected":""}>自主游戏 · 建构游戏</option><option>自主游戏 · 角色游戏</option><option>自主游戏 · 户外运动游戏</option><option>自主游戏 · 科学探究游戏</option></select></div>
+      <div class="formItem full"><label>观察对象 <i>（可多选）</i></label>
+        <div class="dimChecks" id="kidChecks">${CHILDREN.map(c=>`<span class="dimC on" data-k="${c.name}">${c.name}</span>`).join("")}<span class="dimC" data-k="全班">全班</span></div></div>
+      <div class="formItem full"><label>观察目的</label><textarea id="tPurpose" placeholder="本次观察想了解什么">${esc(t.purpose||"")}</textarea></div>
+      <div class="formItem full"><label>重点观察维度 <i>（点击可增减，建议 3—5 项）</i></label>
+        <div class="dimChecks" id="dimChecks">${DIMENSIONS.map(d=>`<span class="dimC on" data-d="${d}">${d}</span>`).join("")}</div></div>
+    </div>
+    <div class="btnRow">
+      <button class="btn pri" onclick="createTask(this)">创建观察任务</button>
+    </div>
+    <div class="aiNote">说明：本页所有内容为演示 Mock 数据。任务创建后可在整个流程中随时返回修改（底部控制栏「上一阶段」）。</div>
+  </div>`);
+  [["kidChecks","data-k"],["dimChecks","data-d"]].forEach(([box,attr])=>{
+    by("#"+box).addEventListener("click", e=>{
+      const c = e.target.closest(".dimC"); if(c) c.classList.toggle("on");
+    });
+  });
+};
+function loadDemoTask(){
+  $("tName").value = OBSERVATION_TASK.name;
+  $("tKg").value = OBSERVATION_TASK.kindergarten;
+  $("tClass").value = OBSERVATION_TASK.className;
+  $("tAge").value = OBSERVATION_TASK.age;
+  $("tAct").value = OBSERVATION_TASK.activityType;
+  $("tPurpose").value = OBSERVATION_TASK.purpose;
+  byAll("#kidChecks .dimC").forEach(c=> c.classList.toggle("on", c.dataset.k!=="全班"));
+  byAll("#dimChecks .dimC").forEach(c=> c.classList.add("on"));
+  toast("已载入演示案例：大班建构游戏·搭桥", true);
+}
+function collectTaskForm(){
+  return {
+    name: $("tName").value.trim(),
+    kindergarten: $("tKg").value.trim() || "J 幼儿园",
+    className: $("tClass").value.trim() || "大班",
+    age: $("tAge").value,
+    activityType: $("tAct").value,
+    kids: byAll("#kidChecks .dimC.on").map(c=>c.dataset.k).filter(k=>k!=="全班"),
+    purpose: $("tPurpose").value.trim() || OBSERVATION_TASK.purpose,
+    dims: byAll("#dimChecks .dimC.on").map(c=>c.dataset.d),
+    date: OBSERVATION_TASK.date, duration: OBSERVATION_TASK.duration
+  };
+}
+function createTask(btn){
+  const t = collectTaskForm();
+  if(!t.name){ toast("请填写观察任务名称（或点击「载入演示案例」）", false); $("tName").focus(); return; }
+  PERSIST.task = t; PERSIST.taskCreated = true; saveState();
+  $("tbTaskName").textContent = t.name;
+  toast("观察任务已创建", true);
+  addRevision("创建了观察任务「"+t.name.slice(0,22)+"…」");
+  goStage(1);
+}
+STAGE_RUN[0] = async function(){
+  clearChat(); PERSIST.chat = []; saveState();
+  chatDivider("自动演示 · 第 1 阶段：创建观察任务");
+  setTab("agent");
+  await say("ai","您好，我是观幼 AI 助手。接下来我将用 4 分钟左右，演示一次完整的观察支持流程：从上传游戏视频，到关键事件提取、证据核验、对话分析，最后生成报告并沉淀档案。\n\n第一步，先创建观察任务——我会自动填写一个预设案例。");
+  loadDemoTask();
+  await sleep(900);
+  await say("ai","已载入演示案例：J 幼儿园大班的自主建构游戏「搭建一座能够通过小汽车的桥」，观察对象为小宇、小安、小乐三名幼儿，重点观察 5 个维度。");
+  await sleep(800);
+  await say("user","好的，创建任务。");
+  createTask();
+};
+
+/* ————— 阶段 2：导入观察素材 ————— */
+let demoLoaded = false;
+STAGE_ENTER[1] = function(){
+  demoLoaded = false;
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "尚未创建观察任务";
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">上传观察素材</div>
+    <div class="pageSub">支持视频、音频与文字记录。上传仅在浏览器本地预览，AI 分析结果由预设案例数据模拟。</div>
+  </div>
+  <div class="card">
+    <div class="srcType">
+      <div class="st" onclick="pickFile('video')"><b>🎬 视频文件</b><small>自主游戏录像，常用格式 mp4 / mov</small></div>
+      <div class="st" onclick="pickFile('audio')"><b>🎙 音频文件</b><small>游戏过程录音，常用格式 m4a / mp3</small></div>
+      <div class="st" onclick="pickFile('text')"><b>📝 文字记录</b><small>教师随手记 / 观察笔记，docx / txt</small></div>
+    </div>
+    <div class="dropzone" id="dz" onclick="pickFile('video')">
+      <div class="dzIcon">⇪</div>
+      <div class="dzT">拖拽文件到此处，或点击选择文件</div>
+      <div class="dzS">文件不会上传到服务器，仅在本地浏览器中预览</div>
+    </div>
+    <input type="file" id="fileInput" accept="video/*,audio/*,.txt,.doc,.docx" style="display:none" onchange="handleFile(this.files[0])">
+    <div id="upList"></div>
+    <div class="btnRow" id="upActions" style="display:none">
+      <button class="btn pri" id="btnAnalyze" onclick="goStage(2)">开始 AI 分析</button>
+    </div>
+    <div class="aiNote">说明：本阶段不进行真实的视频识别与语音转写。即使不上传文件，也可点击「使用演示案例」体验完整后续流程。</div>
+  </div>
+  <div class="card">
+    <div class="sTitle">没有素材？使用演示案例</div>
+    <div class="btnRow" style="margin:0">
+      <button class="btn sec" id="btnDemoCase" onclick="loadDemoCase(true)">📦 使用演示案例：大班建构游戏「搭桥」视频 + 录音 + 教师随手记</button>
+    </div>
+    <div id="demoPreview"></div>
+  </div>`);
+  const dz = $("dz");
+  ["dragover","dragleave","drop"].forEach(ev=> dz.addEventListener(ev, e=>{
+    e.preventDefault();
+    dz.classList.toggle("drag", ev==="dragover");
+    if(ev==="drop" && e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  }));
+  if(PERSIST.analyzed){ demoLoaded = true; renderDemoLoaded(); showAnalyzeBtn(); }
+};
+function pickFile(kind){
+  const fi = $("fileInput");
+  if(kind==="audio") fi.accept = "audio/*";
+  else if(kind==="text") fi.accept = ".txt,.doc,.docx";
+  else fi.accept = "video/*";
+  fi.click();
+}
+function handleFile(file){
+  if(!file) return;
+  const isVideo = file.type.startsWith("video");
+  const url = URL.createObjectURL(file);
+  const sizeMB = (file.size/1048576).toFixed(1);
+  const box = $("upList");
+  box.insertAdjacentHTML("beforeend", `
+    <div class="upItem" id="upReal">
+      <div class="upIcon">${isVideo?"🎬":"📄"}</div>
+      <div class="upMeta">
+        <div class="n">${esc(file.name)}</div>
+        <div class="m">${sizeMB} MB · ${isVideo?"视频":"文件"} · 本地预览</div>
+      </div>
+    </div>
+    ${isVideo?`<div class="vidWrap" style="margin-top:10px"><video controls src="${url}"></video>
+      <div class="small" style="padding:8px 12px;background:#fff" id="vidMeta">读取视频信息中…</div></div>`:""}
+  `);
+  if(isVideo){
+    const v = box.querySelector("video");
+    v.addEventListener("loadedmetadata", ()=>{
+      const m = Math.floor(v.duration/60), s = Math.round(v.duration%60);
+      $("vidMeta").textContent = `时长 ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")} · 分辨率 ${v.videoWidth}×${v.videoHeight} · 已就绪`;
+      showAnalyzeBtn();
+    });
+    v.addEventListener("error", ()=>{
+      $("vidMeta").innerHTML = `<span style="color:var(--danger)">⚠ 该视频格式无法在当前浏览器播放，可更换 mp4/webm 格式，或使用下方演示案例继续体验。</span>`;
+    });
+  } else {
+    showAnalyzeBtn();
+  }
+  toast("文件已在本地载入（不会上传服务器）", true);
+}
+function showAnalyzeBtn(){
+  const b = $("upActions"); if(b) b.style.display = "flex";
+  hint("素材已就绪，点击「开始 AI 分析」进入下一阶段。");
+}
+function loadDemoCase(withProgress){
+  if(demoLoaded) { toast("演示案例已载入", true); return; }
+  demoLoaded = true;
+  const box = $("upList");
+  const items = [
+    {icon:"🎬", name:"大班建构游戏-搭桥_1124.mp4", meta:"158.4 MB · 06:12 · 1080p"},
+    {icon:"🎙", name:"游戏过程录音_1124.m4a", meta:"12.6 MB · 06:12"},
+    {icon:"📝", name:"教师随手记_1124.docx", meta:"24 KB · 3 条随手记录"}
+  ];
+  box.innerHTML = items.map((it,i)=>`
+    <div class="upItem">
+      <div class="upIcon">${it.icon}</div>
+      <div class="upMeta">
+        <div class="n">${it.name}</div>
+        <div class="m">${it.meta}</div>
+        <div class="upBar"><i id="ubar${i}" style="width:0%"></i></div>
+      </div>
+      <span class="tagChip w" id="ustate${i}">准备中</span>
+    </div>`).join("") + `
+    <div class="vidWrap" style="margin-top:10px" id="demoVid">
+      ${sceneSVG(0)}
+      <div class="playBtnBig"><span onclick="openTimestampDemo()">▶</span></div>
+      <div class="small" style="padding:8px 12px;background:#fff">演示素材预览（占位画面）· 06:12 · 建构游戏「搭桥」完整过程</div>
+    </div>`;
+  if(!withProgress){
+    items.forEach((_,i)=>{ $("ubar"+i).style.width="100%"; $("ustate"+i).outerHTML='<span class="tagChip g">已载入</span>'; });
+    renderDemoLoaded(); showAnalyzeBtn(); return;
+  }
+  let i = 0;
+  const next = () => {
+    if(i >= items.length){
+      const lastState = $("ustate2");
+      if(lastState) lastState.outerHTML='<span class="tagChip g">已载入</span>';
+      renderDemoLoaded(); showAnalyzeBtn();
+      toast("演示案例素材已载入", true);
+      return;
+    }
+    const bar = $("ubar"+i), st = $("ustate"+i);
+    st.textContent = "载入中"; st.className = "tagChip w";
+    let p = 0;
+    const iv = setInterval(()=>{
+      p += 14 + Math.random()*18;
+      if(p >= 100){ p = 100; clearInterval(iv); st.textContent="已载入"; st.className="tagChip g"; i++; next(); }
+      bar.style.width = p + "%";
+    }, 160);
+  };
+  next();
+}
+function renderDemoLoaded(){
+  const dp = $("demoPreview");
+  if(dp && !dp.innerHTML.trim()){
+    dp.innerHTML = `<div class="vidWrap" style="margin-top:14px">${sceneSVG(0)}
+      <div class="playBtnBig"><span onclick="openTimestampDemo()">▶</span></div>
+      <div class="small" style="padding:8px 12px;background:#fff">演示素材预览（占位画面）· 06:12 · 建构游戏「搭桥」完整过程</div></div>`;
+  }
+}
+function openTimestampDemo(){
+  openModal(`<div class="vidWrap">${sceneSVG(0)}</div>
+    <div class="small mt8">这是演示素材的占位画面。接入真实视频后，此处将显示对应时间点的视频帧或片段预览。</div>
+    <div class="small mt8">游戏情境：三名幼儿用积木、木板、纸筒搭建一座能让小汽车通过的桥，经历多次失败与调整。</div>`);
+  modalTitle("演示素材 · 游戏情境预览");
+}
+STAGE_RUN[1] = async function(){
+  chatDivider("自动演示 · 第 2 阶段：导入观察素材");
+  setTab("agent");
+  await say("ai","任务已创建。第二步，把今天的观察素材交给观幼 AI：包括一段约 6 分钟的建构游戏视频、过程录音和教师随手记。素材只做本地预览，不会上传服务器。");
+  loadDemoCase(true);
+  await sleep(1600);
+  await say("ai","演示素材已就绪：视频 06:12、录音与 3 条随手记。现在开始 AI 分析。");
+  await sleep(600);
+  goStage(2);
+};
+
+/* ————— 阶段 3：AI 智能分析 ————— */
+const ANALYZE_STEPS = [
+  {t:"视频基础信息读取", d:"读取时长、分辨率、片段切分"},
+  {t:"关键画面与时间节点整理", d:"按游戏情节整理画面时间节点"},
+  {t:"幼儿语言交流信息整理", d:"整理幼儿对话与关键语言片段"},
+  {t:"关键游戏事件提取", d:"识别材料操作、空间变化与互动"},
+  {t:"观察事件结构化与分析建议生成", d:"生成事件时间线与分析建议"}
+];
+STAGE_ENTER[2] = function(){
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">AI 正在分析观察素材</div>
+    <div class="pageSub">分析过程分为 5 个步骤，右侧 AI 面板同步展示处理记录。</div>
+  </div>
+  <div class="card">
+    <div class="upItem" style="margin:0 0 14px">
+      <div class="upIcon">🎬</div>
+      <div class="upMeta"><div class="n">大班建构游戏-搭桥_1124.mp4</div><div class="m">158.4 MB · 06:12 · 演示案例素材</div></div>
+      <span class="tagChip g">已就绪</span>
+    </div>
+    <div class="stepList" id="stepList">
+      ${ANALYZE_STEPS.map((s,i)=>`
+        <div class="stepItem" id="step${i}">
+          <div class="stepDot">${i+1}</div>
+          <div class="stepMain">
+            <div class="st1">${s.t}</div>
+            <div class="st2" id="stepD${i}"></div>
+            <div class="stepBar"><i id="stepB${i}"></i></div>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="resultBanner" id="resultBanner">
+      <div class="rbIcon">✔</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14.5px">观察素材分析完成</div>
+        <div class="small" style="margin-top:4px;line-height:1.8">共提取 <b style="color:var(--brand)">6 个关键游戏事件</b>、${EVIDENCE_RECORDS.length} 条原始证据（含时间戳与幼儿语言）。请教师复核关键事件后再进入分析与报告环节。</div>
+        <div class="btnRow" style="margin:10px 0 0"><button class="btn pri" onclick="goStage(3)">查看观察时间线并复核</button></div>
+      </div>
+    </div>
+    <div class="aiNote">说明：以上为 Mock 模拟的分析过程动画，不代表已完成真实的视频理解、语音转写或行为识别。接入真实模型后，本页将替换为真实的分析流水与进度。</div>
+  </div>`);
+  if(PERSIST.analyzed) showAnalyzedDone();
+};
+function showAnalyzedDone(){
+  ANALYZE_STEPS.forEach((_,i)=>{
+    const it = $("step"+i); if(!it) return;
+    it.className = "stepItem done";
+    $("stepD"+i).textContent = "完成";
+    $("stepB"+i).style.width = "100%";
+  });
+  const rb = $("resultBanner"); if(rb) rb.classList.add("show");
+}
+STAGE_RUN[2] = async function(){
+  setTab("agent");
+  await say("ai","收到，开始分析。下面同步展示处理记录。");
+  logLine("已读取视频素材：06:12 · 1080p · 演示案例");
+  for(let i=0;i<ANALYZE_STEPS.length;i++){
+    const it = $("step"+i); if(!it) break;
+    it.className = "stepItem running";
+    const d = $("stepD"+i), bar = $("stepB"+i);
+    d.textContent = "";
+    const logs = [
+      "正在读取视频基础信息…",
+      "正在整理关键游戏画面与时间节点…",
+      "已提取幼儿语言交流片段，正在归类…",
+      "正在识别材料操作和空间变化…",
+      "正在生成初步观察时间线与分析建议…"
+    ];
+    ty(d, logs[i], 40).catch(()=>{});
+    let w = 0;
+    while(w < 100){
+      await sleep(220);
+      w = Math.min(100, w + 6 + Math.random()*14);
+      bar.style.width = w + "%";
+    }
+    it.className = "stepItem done";
+    d.textContent = "完成";
+    const doneLogs = [
+      "✔ 已读取视频素材（06:12）",
+      "✔ 已整理 6 个关键画面的时间节点",
+      "✔ 已提取 10 条幼儿语言与行为片段",
+      "✔ 已识别积木、木板、纸筒的操作与位置变化",
+      "✔ 已生成初步观察时间线（6 个关键事件）"
+    ];
+    logLine(doneLogs[i]);
+  }
+  await sleep(500);
+  $("resultBanner").classList.add("show");
+  PERSIST.analyzed = true; saveState();
+  renderArchivePanel();
+  await say("ai","观察素材分析完成：共提取 6 个关键游戏事件、10 条原始证据。建议教师逐条复核关键事件——AI 的提取可能有遗漏或不准确，复核后的记录才会进入报告与档案。");
+  await sleep(600);
+  goStage(3);
+};
+
+/* ————— 阶段 4：观察事件时间线与证据提取 ————— */
+let openIds = new Set();
+let filterChild = "all", filterDim = "all";
+
+STAGE_ENTER[3] = function(){
+  openIds = new Set();
+  filterChild = "all"; filterDim = "all";
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "观察任务";
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">观察事件时间线</div>
+    <div class="pageSub">以下事件由 AI 从素材中提取，需教师逐条复核。核验状态与修订将同步进入右侧「观察档案」。</div>
+  </div>
+  <div class="tlFilter">
+    <span class="fLabel">按幼儿筛选</span>
+    <select id="fChild" onchange="filterChild=this.value;renderTimeline()"><option value="all">全部幼儿</option>${CHILDREN.map(c=>`<option value="${c.name}">${c.name}</option>`).join("")}</select>
+    <span class="fLabel">按观察维度</span>
+    <select id="fDim" onchange="filterDim=this.value;renderTimeline()"><option value="all">全部维度</option>${DIMENSIONS.map(d=>`<option value="${d}">${d}</option>`).join("")}</select>
+    <button class="btn ghost sm" onclick="confirmAllEv()">全部确认</button>
+    <span class="small" id="tlCount"></span>
+  </div>
+  <div class="tlWrap" id="tlWrap"></div>`);
+  renderTimeline();
+  renderEvidencePanel();
+  renderArchivePanel();
+};
+function evMatchesFilter(e){
+  const okC = filterChild==="all" || e.kids.includes(filterChild);
+  const okD = filterDim==="all" || e.dims.includes(filterDim);
+  return okC && okD;
+}
+function renderCard(id){
+  const e = OBSERVATION_EVENTS.find(x=>x.id===id);
+  const st = getEvState(id);
+  const cls = st.deleted ? "deletedEv" : (st.status==="confirmed" ? "confirmed" : (st.status==="edited" ? "edited" : "pending"));
+  const stTxt = st.deleted ? "已删除" : (st.status==="confirmed" ? "已核验" : (st.status==="edited" ? "教师已修订" : "待核验"));
+  return `
+  <div class="evCard ${cls} ${openIds.has(id)?"open":""}" id="evcard-${id}">
+    <div class="evHead" onclick="toggleEv('${id}')">
+      <span class="evNo">${e.id}</span>
+      <span class="evTime" onclick="event.stopPropagation();viewTimestamp('${id}')">${e.time}</span>
+      <span class="evTitle">${e.title}</span>
+      ${e.kids.map(k=>`<span class="tagChip gray">${k}</span>`).join("")}
+      ${e.dims.map(d=>`<span class="tagChip">${d}</span>`).join("")}
+      <span class="evStatus ${st.deleted?"":(st.status==="confirmed"?"confirmed":(st.status==="edited"?"edited":"pending"))}">${stTxt}</span>
+      <span style="color:var(--muted);font-size:12px">${openIds.has(id)?"▲":"▼"}</span>
+    </div>
+    <div class="evBody">
+      <div class="evSec"><div class="lab"><span class="factTag">客观观察事实</span></div>
+        <div class="txt" id="fact-${id}">${nl2br(st.desc || e.fact)}</div></div>
+      <div class="evSec"><div class="lab">幼儿语言记录</div>
+        <div class="quoteBox">${nl2br(e.quote)}</div></div>
+      <div class="evSec"><div class="lab"><span class="hTag" style="display:inline-flex;font-size:10.5px;font-weight:700;color:var(--brand);background:#fff;border:1px solid var(--brandLine);border-radius:5px;padding:1px 7px">AI 分析假设</span></div>
+        <div class="hypoBox"><span class="hTag">AI 分析假设 · 非客观事实</span><br>${e.hypo}</div></div>
+      <div class="evSec"><div class="lab">关联观察证据</div>
+        <div>${e.evIds.map(id2=>{const ev=EVIDENCE_RECORDS.find(x=>x.id===id2); return ev?`<span class="tagChip" style="cursor:pointer" onclick="openEvidenceModal('${id}')">${id2} · ${ev.time} · ${ev.child}</span>`:"";}).join("")}</div></div>
+      ${st.note?`<div class="evNote"><div class="nt">教师补充观察记录</div>${nl2br(st.note)}</div>`:""}
+      ${st.deleted?'<div class="small" style="color:var(--danger)">该事件已被教师删除（不进入报告与档案）。</div>':`
+      <div class="evActions noPrint">
+        <button class="btn ${st.status==="confirmed"?"sec":"good"} sm" onclick="confirmEv('${id}')">${st.status==="confirmed"?"✔ 已确认":"确认观察"}</button>
+        <button class="btn warn sm" onclick="toggleEdit('${id}')">需要修改</button>
+        <button class="btn ghost sm" onclick="openEvidenceModal('${id}')">查看原始证据</button>
+        <button class="btn ghost sm" onclick="viewTimestamp('${id}')">查看时间点画面</button>
+        <button class="btn danger sm" onclick="deleteEv('${id}')">删除此事件</button>
+      </div>
+      <div class="evEditArea" id="edit-${id}">
+        <div class="small" style="margin-bottom:6px"><b>修订客观行为描述</b>（AI 描述不准确时可直接修改）：</div>
+        <textarea id="editDesc-${id}" placeholder="${esc(e.fact)}">${esc(st.desc||"")}</textarea>
+        <div class="small" style="margin:10px 0 6px"><b>添加补充观察记录</b>（视频外的现场观察，可选）：</div>
+        <textarea id="editNote-${id}" placeholder="如：幼儿在游戏前曾讨论"桥要结实"…">${esc(st.note||"")}</textarea>
+        <div class="btnRow" style="margin-top:10px">
+          <button class="btn pri sm" onclick="saveEvEdit('${id}')">保存修改</button>
+          <button class="btn ghost sm" onclick="toggleEdit('${id}')">取消</button>
+        </div>
+      </div>`}
+    </div>
+  </div>`;
+}
+function renderTimeline(){
+  const wrap = $("tlWrap"); if(!wrap) return;
+  const shown = OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted && evMatchesFilter(e));
+  wrap.innerHTML = shown.map(e=>renderCard(e.id)).join("") || '<div class="card small">当前筛选条件下没有事件。</div>';
+  const active = OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted).length;
+  const confirmed = OBSERVATION_EVENTS.filter(e=>{const s=getEvState(e.id);return !s.deleted&&(s.status==="confirmed"||s.status==="edited");}).length;
+  const cnt = $("tlCount"); if(cnt) cnt.innerHTML = `共 <b>${active}</b> 个有效事件，已核验 <b style="color:var(--good)">${confirmed}</b> 个`;
+  renderArchivePanel(); renderEvidencePanel();
+}
+function updateEvCard(id){
+  const old = $("evcard-"+id);
+  if(old){ const tpl = document.createElement("div"); tpl.innerHTML = renderCard(id); old.replaceWith(tpl.firstElementChild); }
+}
+function toggleEv(id){
+  openIds.has(id) ? openIds.delete(id) : openIds.add(id);
+  updateEvCard(id);
+}
+function toggleEdit(id){
+  const a = $("edit-"+id); if(a) a.classList.toggle("show");
+}
+function confirmEv(id){
+  const st = getEvState(id);
+  if(st.deleted) return;
+  st.status = st.descEdited ? "edited" : "confirmed";
+  saveState();
+  addRevision(`确认了事件 ${id} 的观察记录`);
+  updateEvCard(id); renderArchivePanel();
+  toast(`事件 ${id} 已确认`, true);
+}
+function saveEvEdit(id){
+  const st = getEvState(id);
+  const desc = $("editDesc-"+id).value.trim();
+  const note = $("editNote-"+id).value.trim();
+  if(desc && desc !== OBSERVATION_EVENTS.find(x=>x.id===id).fact){ st.desc = desc; st.descEdited = true; addRevision(`修订了事件 ${id} 的客观行为描述`); }
+  if(note && note !== (st.note||"")){ st.note = note; addRevision(`为事件 ${id} 添加了补充观察记录`); }
+  if(desc || note) st.status = st.descEdited ? "edited" : st.status;
+  saveState();
+  const e = $("edit-"+id); if(e) e.classList.remove("show");
+  updateEvCard(id); renderArchivePanel();
+  toast("修改已保存", true);
+}
+function deleteEv(id){
+  const st = getEvState(id);
+  if(!confirm(`确定删除事件 ${id} 吗？删除后该事件不进入报告与档案。`)) return;
+  st.deleted = true; saveState();
+  addRevision(`删除了事件 ${id}（AI 提取不准确）`);
+  renderTimeline();
+  toast(`事件 ${id} 已删除`, true);
+}
+function confirmAllEv(){
+  OBSERVATION_EVENTS.forEach(e=>{ const st=getEvState(e.id); if(!st.deleted && st.status==="pending") st.status="confirmed"; });
+  saveState(); addRevision("批量确认了全部待核验事件");
+  renderTimeline(); toast("全部事件已确认", true);
+}
+function openEvidenceModal(id){
+  const e = OBSERVATION_EVENTS.find(x=>x.id===id);
+  const evs = e.evIds.map(eid=>EVIDENCE_RECORDS.find(x=>x.id===eid)).filter(Boolean);
+  openModal(`
+    <div class="pageSub" style="margin:0 0 10px">事件 ${id} · ${e.time} · ${e.title}</div>
+    ${evs.map(v=>`
+      <div class="evItem">
+        <div class="eiHead"><span class="tagChip">${v.id}</span><span class="evTime" style="cursor:default">${v.time}</span><span class="tagChip gray">${v.child}</span></div>
+        <div class="eiQuote">${nl2br(v.quote)}</div>
+        <div class="small">可观察行为：${v.behavior}</div>
+        <div class="eiWhy"><b>AI 引用原因：</b>${v.reason}</div>
+      </div>`).join("")}
+    <div class="aiNote">证据均标注时间戳，接入真实素材后可点击时间戳跳转视频对应位置。</div>`);
+  modalTitle(`原始证据 · ${id}`);
+}
+function viewTimestamp(id){
+  const e = OBSERVATION_EVENTS.find(x=>x.id===id);
+  const stage = Number(id.slice(1));
+  openModal(`<div class="vidWrap">${sceneSVG(Math.min(6,stage))}</div>
+    <div class="small mt8">事件 ${id} · 时间戳 ${e.time} · ${e.title}</div>
+    <div class="aiNote mt8">演示占位画面。接入真实视频后，此处显示该时间点的视频帧，并可播放前后各 10 秒片段。</div>`);
+  modalTitle(`视频画面 · ${e.time}`);
+}
+STAGE_RUN[3] = async function(){
+  chatDivider("自动演示 · 第 4 阶段：复核关键事件与证据");
+  setTab("agent");
+  await say("ai","AI 已从视频里提取了 6 个关键事件，但它们只是「候选记录」。下面演示教师如何逐条复核——先打开事件 E2 看看证据。");
+  openIds.add("E2"); updateEvCard("E2");
+  $("evcard-E2").scrollIntoView({behavior:"smooth", block:"center"});
+  await sleep(1800);
+  await say("ai","每张卡片都区分了「客观观察事实」与「AI 分析假设」：假设仅供教师参考，且都关联到带时间戳的原始证据。");
+  await sleep(1000);
+  const order = ["E1","E2","E3","E4","E5","E6"];
+  for(const id of order){
+    await sleep(700);
+    confirmEv(id);
+    const c = $("evcard-"+id); if(c) c.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  await say("ai","教师已逐条确认全部 6 个事件。接下来演示「需要修改」：比如事件 E4 的描述遗漏了小乐扶木板的行为。");
+  openIds.add("E4"); updateEvCard("E4");
+  $("evcard-E4").scrollIntoView({behavior:"smooth", block:"center"});
+  await sleep(1200);
+  $("edit-E4").classList.add("show");
+  $("editDesc-E4").value = "小安将两个桥墩向中间挪近，小乐用手扶稳木板配合重新架设；架好后小乐推动小汽车尝试通过，桥面仍有轻微晃动，但未立即掉落。三名幼儿都围在桥边观察测试结果。";
+  await sleep(1600);
+  saveEvEdit("E4");
+  await sleep(900);
+  openIds.add("E5"); updateEvCard("E5");
+  $("edit-E5").classList.add("show");
+  $("editNote-E5").value = "教师补充：小宇在加入纸筒前，先用手晃了晃桥面试探松紧，这个动作视频里不明显，现场观察时注意到了。";
+  await sleep(1500);
+  saveEvEdit("E5");
+  await say("ai","修改与补充记录已保存，并同步写入右侧「观察档案」的修订记录——所有报告内容都将基于这些教师核验过的信息生成。");
+  renderArchivePanel();
+  await sleep(800);
+  goStage(4);
+};
+/* ================================================================
+   ⑥ AI 能力预留层（Demo 用 Mock，接入真实模型时仅需替换以下两个函数）
+   ================================================================ */
+
+/* 未来接入真实大模型 API 的位置（严禁在前端代码中写入 API Key，
+   真实部署时应由后端代理调用） */
+/* —— 知识库检索（Demo：关键词 + 当前事件维度匹配；接入真实模型后
+   可替换为向量检索 / RAG，本函数签名不变） —— */
+let LAST_KB_REF = [];        // 最近一次 AI 回答引用的知识卡片
+const KB_EXPANDED = new Set(); // 「证据依据」Tab 中展开原文的卡片
+
+function retrieveKnowledge(q, focusEvId){
+  const focus = OBSERVATION_EVENTS.find(e=>e.id===focusEvId);
+  const focusDims = focus ? focus.dims : [];
+  return KNOWLEDGE_BASE
+    .map(k=>{
+      let s = 0;
+      (k.keywords||[]).forEach(w=>{ if(q && q.indexOf(w)>=0) s += 2; });
+      if(k.dims.some(d=>focusDims.includes(d))) s += 1;
+      return {k, s};
+    })
+    .filter(x=>x.s > 0)
+    .sort((a,b)=>b.s - a.s)
+    .slice(0,2)
+    .map(x=>x.k);
+}
+function kbCiteText(kb){
+  return kb.map(k=>`「${k.quote}」\n—— 知识库原文 · 出处：${k.origin} · 章节：${k.section} · ${k.id}`).join("\n\n");
+}
+/* 观察证据段（客观事实，来自已核验事件） */
+function evidenceBlock(focusEvId){
+  const e = OBSERVATION_EVENTS.find(x=>x.id===focusEvId);
+  const st = getEvState(focusEvId);
+  if(!e) return "（当前未选中观察事件）";
+  const evs = e.evIds.map(id=>{
+    const v = EVIDENCE_RECORDS.find(x=>x.id===id);
+    return v ? `${id}（${v.time}，${v.child}）` : "";
+  }).filter(Boolean).join("、");
+  return `· ${e.id} · ${e.time} ｜ 客观观察事实：${(st.desc||e.fact).slice(0,60)}…\n· 幼儿语言（原文）：“${e.quote.split("\n")[0]}”\n· 关联证据：${evs}`;
+}
+/* 结构化四段式回答：观察证据 / 专业知识依据 / 综合分析 / 进一步观察 */
+function structuredAnswer(topicText, nextText, kb, focusEvId){
+  const e = OBSERVATION_EVENTS.find(x=>x.id===focusEvId);
+  const kbPart = kb.length ? kbCiteText(kb) : "知识库中未检索到相关内容。";
+  return `▍观察证据\n${evidenceBlock(focusEvId)}\n\n▍专业知识依据\n${kbPart}\n\n▍综合分析\n【AI 概括 · 基于已核验证据】${topicText}\n【AI 推论 · 待验证】${e ? e.hypo : "（未选中事件）"}\n\n▍进一步观察\n${nextText}`;
+}
+/* 话题路由（沿用原有关键词匹配，返回综合分析与观察建议） */
+function routeTopic(q){
+  const evIds = (OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted).map(e=>e.id)).join("、");
+  if(/不同|区别|想法|思路/.test(q))
+    return { analysis: AI_SCRIPT[1].text, next:"① 两个幼儿是否会实际比较不同方案的效果；\n② 是否会根据测试结果调整原有想法。" };
+  if(/能力|发展|水平|评价|标签/.test(q))
+    return { analysis: AI_SCRIPT[3].text, next:"结合后续多次观察再作判断，避免凭单次事件下能力结论。" };
+  if(/经验|学习|学到/.test(q))
+    return { analysis:"结合本次观察，幼儿可能运用和发展了这些经验：\n\n① 结构与稳定的关系：从“桥面会倾斜”（01:15）到“墩子近了板子就不晃”（05:52），幼儿正在建立支撑与稳定的因果认识；\n② 材料特性：发现纸筒可以顶住桥面中部（04:20），体现了对不同材料支撑作用的探索；\n③ 问题解决经验：经历了“失败—归因—调整策略—验证”的完整循环；\n④ 合作经验：出现自然分工（“我扶着，你放”，03:05）。\n\n以上均由已核验证据支持，但仍属于【可能】的学习经验——是否稳定形成，需要在后续游戏中继续观察。",
+      next:"关注这些经验是否在后续游戏中稳定出现，并能迁移到新的建构情境。" };
+  if(/观察|建议|下一步|进一步|关注/.test(q))
+    return { analysis:"以下建议均基于当前已核验的证据（详见右侧「证据依据」）：",
+      next:NEXT_SUGGESTIONS.join("\n") };
+  if(/问题|困难|遇到|失败/.test(q))
+    return { analysis:"从已核验的事件看，幼儿主要遇到三类问题：\n\n① 结构问题：桥面倾斜、汽车掉落（01:15，E2）；\n② 方案分歧：增加桥墩还是缩短间距，两人意见不同（02:08，E3）；\n③ 改善不彻底：缩短间距后桥面仍晃动（03:05–04:20，E4/E5）。\n\n值得注意：幼儿没有放弃任务，而是通过测试—归因—调整持续推进，这部分过程性证据比“最终成功”本身更有观察价值。",
+      next:"关注幼儿面对问题时的归因语言与坚持性。" };
+  if(/方法|解决|策略|怎么办|依据/.test(q))
+    return { analysis:"幼儿先后尝试了三种解决策略（均有证据支撑）：\n\n① 增加桥墩数量——小宇，02:08（EV5）；\n② 缩短桥墩间距——小安，02:15（EV6），并在 03:05 付诸实施（EV7）；\n③ 增加辅助支撑——用纸筒顶住桥面中部，04:20（EV8）。\n\n第三种策略综合了前两种思路，说明策略在过程中发生了组合与调整。",
+      next:"关注策略组合之后，幼儿如何通过测试验证效果。" };
+  if(/合作|协商|同伴|互动/.test(q))
+    return { analysis:"同伴互动方面可以这样看证据：\n\n✔ 已观察到：围绕方案的分歧与各自说理（02:08）；自然分工“我扶着，你放”（03:05）；成功后三人共同讨论并互相补充解释（05:40）。\nⓘ 尚待观察：分歧最终如何收敛——两种方案并用是协商整合的结果，还是各自平行尝试的巧合。",
+      next:"留意幼儿在分歧中的协商语言（如“我觉得…因为…”）与行为指向。" };
+  return { analysis:"这个问题我结合当前上下文来回答：目前选中的是事件 "+PERSIST.focusEvent+"，已完成核验的有效事件有 "+evIds+"。可以从这些角度继续提问：\n① 事件中幼儿的行为与语言说明了什么；\n② 幼儿可能运用了哪些学习经验；\n③ 还可以进一步观察什么。",
+      next:"可直接点击上方快捷问题，或换一种问法（如包含「策略」「合作」「经验」等关键词）。" };
+}
+
+/* 未来接入真实大模型 API 的位置（严禁在前端代码中写入 API Key，
+   真实部署时应由后端代理调用） */
+async function sendMessageToAgent(userText, context){
+  /* context 包含：当前选中事件、已核验证据、对话历史。
+     Demo 阶段：关键词路由 + 知识库检索 + 预设话术模拟；真实接入时替换为
+     fetch("/api/agent", { method:"POST", body: JSON.stringify({ system: AGENT_SYSTEM_PROMPT, ...context, question: userText }) }) */
+  const q = userText || "";
+  const focus = PERSIST.focusEvent;
+  const kb = retrieveKnowledge(q, focus);
+  LAST_KB_REF = kb;
+  renderEvidencePanel();       // 同步刷新右侧「证据依据」Tab 的知识依据区域
+  const t = routeTopic(q);
+  return structuredAnswer(t.analysis, t.next, kb, focus);
+}
+
+/* 未来接入真实视频分析 API 的位置 */
+async function analyzeObservationMaterial(){
+  /* Demo：直接返回预设案例数据；真实接入时替换为后端视频分析接口 */
+  return { events: OBSERVATION_EVENTS, evidence: EVIDENCE_RECORDS };
+}
+
+/* 将 AI 文本中的事件编号渲染为可点击引用 */
+function aiRender(text){
+  return esc(text)
+    .replace(/\bE[1-6]\b/g, m => `<span class="evRef" onclick="jumpToEvent('${m}')">${m}</span>`)
+    .replace(/\bEV\d+\b/g, m => `<span class="evRef" onclick="switchToEvidenceTab('${m}')">${m}</span>`)
+    .replace(/\n/g,"<br>");
+}
+function switchToEvidenceTab(){
+  setTab("evidence");
+}
+async function pushMessage(who, text){
+  const html = aiRender(text);
+  await say(who, null, html);
+  PERSIST.chat.push({who, html}); saveState();
+  renderArchivePanel();
+}
+
+/* ================================================================
+   ⑥' 知识库管理页面（弹窗式，不占用七阶段流程）
+   ================================================================ */
+let kbSrc = "all", kbDim = "all", kbKw = "";
+const KB_UPLOADS = [];   // 本地文件列表（仅展示，不做解析上传）
+
+function renderKBModal(){
+  openModal(`
+    <div class="formGrid" style="margin-bottom:6px">
+      <div class="formItem"><label>关键词搜索</label><input id="kbSearch" placeholder="如：合作、材料、策略" oninput="kbKw=this.value;kbRenderList()"></div>
+      <div class="formItem"><label>按观察维度筛选</label><select onchange="kbDim=this.value;kbRenderList()"><option value="all">全部维度</option>${DIMENSIONS.map(d=>`<option>${d}</option>`).join("")}</select></div>
+      <div class="formItem"><label>按来源筛选</label><select onchange="kbSrc=this.value;kbRenderList()"><option value="all">全部来源</option><option>《3-6岁儿童学习与发展指南》</option><option>《幼儿园保育教育质量评估指标》</option></select></div>
+    </div>
+    <div id="kbList"></div>
+    <div class="divider"></div>
+    <div class="sTitle">上传新的知识库资料 <span class="tagChip gray">仅界面演示 · 本地文件列表展示，不做解析</span></div>
+    <div class="dropzone" style="padding:18px" onclick="pickKBFile()">
+      <div class="dzIcon" style="font-size:22px">⇪</div>
+      <div class="dzT" style="font-size:13px">选择 md / txt / docx 资料文件</div>
+    </div>
+    <input type="file" id="kbFile" accept=".md,.txt,.doc,.docx" style="display:none" onchange="kbHandleFile(this.files[0])">
+    <div id="kbUploadList"></div>
+    <div class="aiNote">内容标识说明：「知识库原文」加引号并注明出处；「AI 概括」基于已核验证据归纳；「AI 推论」为待验证假设。知识原文均逐字摘自 knowledge.md（仅收录《3-6岁儿童学习与发展指南》与《幼儿园保育教育质量评估指标》原文），AI 不会补充或改写原文；条目的维度归属与关键词为整理时添加的分类标签。</div>
+  `);
+  modalTitle("学前教育知识库管理");
+  kbRenderList();
+  kbRenderUploads();
+}
+function kbRenderList(){
+  const box = $("kbList"); if(!box) return;
+  const items = KNOWLEDGE_BASE.filter(k=>{
+    const okS = kbSrc==="all" || k.origin===kbSrc;
+    const okD = kbDim==="all" || k.dims.includes(kbDim);
+    const okK = !kbKw || (k.title + k.quote + (k.keywords||[]).join("")).indexOf(kbKw) >= 0;
+    return okS && okD && okK;
+  });
+  box.innerHTML = items.length ? items.map(k=>`
+    <div class="evItem" style="cursor:default">
+      <div class="eiHead">
+        <span class="tagChip">${k.id}</span>
+        <span class="tagChip gray">${k.origin}</span>
+        ${k.dims.map(d=>`<span class="tagChip w">${d}</span>`).join("")}
+      </div>
+      <div style="font-weight:700;font-size:13px">${k.title}</div>
+      <div class="small">章节：${k.section}</div>
+      <div class="quoteBox" style="margin-top:6px">「${k.quote}」<div class="small" style="margin-top:4px">—— 知识库原文 · 出处：${k.origin} · ${k.id}</div></div>
+      <div class="small" style="margin-top:5px">适用维度：${k.dims.join(" / ")} ｜ AI 分析时可引用此卡作为专业依据</div>
+    </div>`).join("") : `<div class="small">未找到匹配的知识卡片，请调整筛选条件或关键词。</div>`;
+}
+function pickKBFile(){ $("kbFile").click(); }
+function kbHandleFile(f){
+  if(!f) return;
+  KB_UPLOADS.push({name:f.name, size:(f.size/1024).toFixed(1)+" KB"});
+  kbRenderUploads();
+  toast("文件已加入本地列表（演示版不解析内容）", true);
+}
+function kbRenderUploads(){
+  const b = $("kbUploadList"); if(!b) return;
+  b.innerHTML = KB_UPLOADS.length ? KB_UPLOADS.map(u=>`
+    <div class="upItem">
+      <div class="upIcon">📄</div>
+      <div class="upMeta"><div class="n">${esc(u.name)}</div><div class="m">${u.size} · 待解析（演示占位）</div></div>
+      <span class="tagChip w">仅列表展示</span>
+    </div>`).join("") : `<div class="small" style="margin-top:8px">尚未选择文件。</div>`;
+}
+
+/* ================================================================
+   ⑦ 阶段 5：AI 辅助分析与深度对话
+   ================================================================ */
+STAGE_ENTER[4] = function(){
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "观察任务";
+  renderQuickBtns();
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">AI 观察分析</div>
+    <div class="pageSub">选择一个事件，与 AI 助手展开分析对话。AI 只做证据整理与多角度假设，不替代教师的专业判断。</div>
+  </div>
+  <div class="card">
+    <div class="sTitle">选择分析对象</div>
+    <div class="chipRow" id="focusChips" style="margin:0 0 4px">
+      ${OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted).map(e=>{
+        const s = getEvState(e.id);
+        return `<button class="tagChip ${PERSIST.focusEvent===e.id?"":"gray"}" style="cursor:pointer;padding:6px 12px;font-size:12.5px" onclick="switchFocus('${e.id}')">${e.id} · ${e.title.length>13?e.title.slice(0,13)+"…":e.title}${s.status==="confirmed"?" ✔":""}</button>`;
+      }).join("")}
+    </div>
+  </div>
+  <div id="focusDetail"></div>`);
+  renderFocusDetail();
+};
+function renderQuickBtns(){
+  $("quickBtns").innerHTML = QUICK_QUESTIONS.map(q=>`<button onclick="askQuick(this)">${q}</button>`).join("");
+}
+function renderFocusDetail(){
+  const id = PERSIST.focusEvent;
+  const e = OBSERVATION_EVENTS.find(x=>x.id===id);
+  const st = getEvState(id);
+  const box = $("focusDetail"); if(!box || !e) return;
+  box.innerHTML = `
+  <div class="card" id="focusCard">
+    <div class="sTitle">${e.id} · ${e.time} · ${e.title}
+      <span class="evStatus ${st.status==="confirmed"?"confirmed":(st.status==="edited"?"edited":"pending")}">${st.deleted?"已删除":(st.status==="confirmed"?"已核验":(st.status==="edited"?"教师已修订":"待核验"))}</span>
+    </div>
+    <div class="evSec"><div class="lab"><span class="factTag">客观观察事实</span></div><div class="txt">${nl2br(st.desc||e.fact)}</div></div>
+    <div class="evSec"><div class="lab">幼儿语言记录</div><div class="quoteBox">${nl2br(e.quote)}</div></div>
+    <div class="evSec"><div class="lab"><span class="hTag" style="display:inline-flex;font-size:10.5px;font-weight:700;color:var(--brand);background:#fff;border:1px solid var(--brandLine);border-radius:5px;padding:1px 7px">AI 分析假设</span></div>
+      <div class="hypoBox"><span class="hTag">AI 分析假设 · 非客观事实</span><br>${e.hypo}</div></div>
+    <div class="evSec"><div class="lab">关联证据</div>
+      <div>${e.evIds.map(eid=>{const v=EVIDENCE_RECORDS.find(x=>x.id===eid); return v?`<span class="tagChip" style="cursor:pointer" onclick="openEvidenceModal('${e.id}')">${eid} · ${v.time} · ${v.child}</span>`:"";}).join("")}</div></div>
+    <div class="btnRow">
+      <button class="btn pri" onclick="useAgentOnEvent('${e.id}')">💬 使用 AI 分析此事件</button>
+      <button class="btn ghost" onclick="jumpToEvent('${e.id}')">在时间线中查看</button>
+    </div>
+    <div class="aiNote">AI 回答将自动携带本事件的上下文与已核验证据，并按关键词检索「学前教育知识库」——回答分为观察证据 / 专业知识依据 / 综合分析 / 进一步观察四部分；知识库未收录时会明确说明。知识库内容可在顶栏「📚 知识库管理」中查看。教师可在右侧输入任意问题。</div>
+  </div>`;
+}
+function switchFocus(id){
+  PERSIST.focusEvent = id; saveState();
+  renderFocusDetail();
+  byAll("#focusChips .tagChip").forEach(b=>{
+    b.className = "tagChip " + (b.getAttribute("onclick").includes("'"+id+"'") ? "" : "gray");
+  });
+}
+function useAgentOnEvent(id){
+  PERSIST.focusEvent = id; saveState();
+  renderFocusDetail();
+  setTab("agent");
+  chatDivider("已选中事件 "+id+"，AI 将结合其证据回答");
+}
+async function askQuick(btn){
+  const q = btn.textContent.trim();
+  await sendUserQuestion(q);
+}
+async function sendUserQuestion(q){
+  await pushMessage("user", q);
+  const reply = await sendMessageToAgent(q, {event: PERSIST.focusEvent});
+  await pushMessage("ai", reply);
+}
+STAGE_RUN[4] = async function(){
+  clearChat(); PERSIST.chat = []; saveState();
+  chatDivider("自动演示 · 第 5 阶段：教师与 AI 对话分析");
+  setTab("agent");
+  await say("ai","现在进入最核心的环节：教师与 AI 的对话分析。我已自动选中事件 E3——小宇提出增加桥墩，小安提出缩短间距，两个幼儿出现了不同思路。");
+  switchFocus("E3");
+  await sleep(1400);
+  for(const m of AI_SCRIPT){
+    if(m.who==="user"){
+      await sleep(600);
+      await pushMessage("user", m.text);
+    } else {
+      await sleep(500);
+      await pushMessage("ai", m.text);
+    }
+  }
+  renderArchivePanel();
+  await sleep(800);
+  /* —— 知识库检索演示 —— */
+  chatDivider("知识库检索演示");
+  const kbQ = "幼儿的问题解决策略有专业依据吗？";
+  await pushMessage("user", kbQ);
+  const kbReply = await sendMessageToAgent(kbQ, {event:"E3"});
+  await pushMessage("ai", kbReply);
+  await say("ai","可以看到，我的回答分为四部分：观察证据（引用时间戳）、专业知识依据（引用知识库原文并注明出处）、综合分析（区分 AI 概括与 AI 推论）、进一步观察建议。引用的知识卡片已同步到右侧「证据依据」Tab，点击可展开原文。");
+  setTab("evidence");
+  await sleep(2200);
+  setTab("agent");
+  renderArchivePanel();
+  await sleep(800);
+  goStage(5);
+};
+
+/* ================================================================
+   ⑧ 阶段 6：生成观察分析报告
+   ================================================================ */
+STAGE_ENTER[5] = function(){
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "观察任务";
+  if(!PERSIST.analyzed){
+    setMain(`
+    <div class="pageHead"><div class="pageTitle">观察报告</div></div>
+    <div class="card"><div class="small">尚未完成素材分析，请先回到第 3 阶段完成 AI 分析与事件核验。</div>
+    <div class="btnRow"><button class="btn pri" onclick="goStage(2)">返回 AI 分析</button></div></div>`);
+    return;
+  }
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">观察分析报告</div>
+    <div class="pageSub">报告基于已核验的观察事件、教师修订与补充记录、AI 对话分析动态生成——教师修改前面的内容后，报告会同步变化。</div>
+  </div>
+  ${reportHTML()}
+  <div class="btnRow noPrint">
+    <button class="btn warn" id="btnEditRep" onclick="toggleReportEdit()">✎ 编辑报告</button>
+    <button class="btn good" onclick="saveReport()">💾 保存观察报告</button>
+    <button class="btn ghost" onclick="goStage(3)">返回修改观察记录</button>
+    <button class="btn ghost" onclick="window.print()">🖨 导出 PDF / 打印</button>
+    <button class="btn pri" onclick="finishObservation()">完成本次观察 →</button>
+  </div>
+  <div class="aiNote noPrint">提示：「编辑报告」可修改教师反思与后续建议文字；报告的事实部分来自已核验事件，建议在时间线中修订而不是在此处改写。</div>`);
+  applyReflection();
+};
+function reportHTML(){
+  const t = PERSIST.taskCreated ? PERSIST.task : OBSERVATION_TASK;
+  const evs = OBSERVATION_EVENTS.filter(e=>{const s=getEvState(e.id); return !s.deleted;});
+  const confirmedEvs = evs.filter(e=>{const s=getEvState(e.id); return s.status==="confirmed"||s.status==="edited";});
+  const editedCnt = evs.filter(e=>getEvState(e.id).descEdited).length;
+  const noteCnt = evs.filter(e=>getEvState(e.id).note).length;
+  const dims = (t.dims && t.dims.length? t.dims : DIMENSIONS);
+  return `
+  <div class="card">
+    <div class="sTitle">① 观察基本信息</div>
+    <div class="repMeta">
+      <div class="rm"><div class="k">观察时间</div><div class="v">${t.date||"11 月 24 日"} · 素材时长 ${t.duration||"06:12"}</div></div>
+      <div class="rm"><div class="k">班级 / 年龄段</div><div class="v">${t.className||"大班"} · ${t.age||"5—6 岁"}</div></div>
+      <div class="rm"><div class="k">园所</div><div class="v">${t.kindergarten||"J 幼儿园"}</div></div>
+      <div class="rm"><div class="k">游戏主题</div><div class="v">${t.activityType||"自主建构游戏"}</div></div>
+      <div class="rm"><div class="k">观察对象</div><div class="v">${(t.kids&&t.kids.length?t.kids:CHILDREN.map(c=>c.name)).join("、")}</div></div>
+      <div class="rm"><div class="k">核验情况</div><div class="v">${confirmedEvs.length}/${evs.length} 事件已核验 · 教师修订 ${editedCnt} 处 · 补充记录 ${noteCnt} 条</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="small" style="line-height:1.8"><b>观察目的：</b>${esc(t.purpose||OBSERVATION_TASK.purpose)}</div>
+  </div>
+
+  <div class="card">
+    <div class="sTitle">② 游戏过程描述</div>
+    <div class="repSec"><div class="rsBody">
+      本次自主建构游戏中，三名幼儿围绕「搭建一座能让小汽车通过的桥」展开持续探索，整个过程呈现出清晰的“搭建—发现问题—调整策略—成功解释”的线索：
+    </div></div>
+    <div class="repSec"><ul>
+      ${evs.map(e=>{const st=getEvState(e.id); return `<li><span class="evInline">${e.time} · ${e.id}</span> ${nl2br(st.desc||e.fact)}</li>`;}).join("")}
+    </ul></div>
+    <div class="repSec"><div class="rsBody">游戏最终以小汽车多次平稳通过告一段落，幼儿随后进入反复通行验证的自主游戏状态。</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sTitle">③ 关键观察事件</div>
+    <div class="repSec"><table>
+      <tr><th style="width:64px">时间戳</th><th>关键事件与幼儿语言</th><th style="width:120px">核验状态</th></tr>
+      ${evs.map(e=>{const st=getEvState(e.id); return `<tr>
+        <td>${e.time}<br><span class="small">${e.id}</span></td>
+        <td>${nl2br(st.desc||e.fact)}<div class="quoteBox" style="margin-top:6px;font-size:12px">${nl2br(e.quote)}</div>${st.note?`<div class="small" style="color:var(--warn);margin-top:4px">教师补充：${esc(st.note)}</div>`:""}</td>
+        <td><span class="tagChip ${st.status==="confirmed"?"g":(st.status==="edited"?"":"w")}">${st.status==="confirmed"?"已核验":(st.status==="edited"?"教师已修订":"待核验")}</span></td>
+      </tr>`;}).join("")}
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="sTitle">④ 幼儿游戏行为分析 <span class="tagChip gray">每项均关联具体事件，避免抽象判断</span></div>
+    ${DIM_STAT.filter(d=>dims.includes(d.dim)||dims.length===0).map(d=>{
+      const kbIds = KNOWLEDGE_BASE.filter(k=>k.dims.includes(d.dim))
+        .map(k=>`${k.id}（${k.origin.indexOf("评估")>=0?"评估指标":"指南"}）`).join("、");
+      return `
+      <div class="repSec">
+        <div class="rsT" style="font-size:13px">${d.dim} <span style="font-weight:400">${d.evs.map(id=>`<span class="evInline" style="cursor:pointer" onclick="jumpToEvent('${id}')">${id}</span>`).join(" ")}</span></div>
+        <div class="rsBody">${d.summary}</div>
+        <div class="small" style="margin-top:5px">引用来源：观察事件 ${d.evs.join("、")} ｜ 知识依据：${kbIds||"无（知识库暂未收录该维度原文）"}</div>
+      </div>`;
+    }).join("")}
+    <div class="aiNote" style="margin-top:6px">以上为基于单次观察的【可能】解释，不构成对幼儿发展水平的评价；结论需结合持续观察证据。</div>
+  </div>
+
+  <div class="card">
+    <div class="sTitle">⑤ 教师反思 <span class="small" style="font-weight:400">（可编辑）</span></div>
+    <div class="small" style="margin-bottom:8px;line-height:1.8">参考问题：${REFLECTION_PROMPTS.join("；")}</div>
+    <textarea class="refTextArea" id="refArea" ${PERSIST.report.editing?"":"readonly"} placeholder="请填写你的反思…">${esc(PERSIST.report.reflection)}</textarea>
+    ${PERSIST.report.editing?'<div class="btnRow"><button class="btn pri sm" onclick="saveReflection()">保存反思</button><button class="btn ghost sm" onclick="cancelReflection()">取消编辑</button></div>':""}
+  </div>
+
+  <div class="card">
+    <div class="sTitle">⑥ 后续观察建议 <span class="small" style="font-weight:400">（基于当前证据提出，可执行）</span></div>
+    <div class="repSec"><ul id="sugList">${NEXT_SUGGESTIONS.map(s=>`<li>${s}</li>`).join("")}</ul></div>
+  </div>`;
+}
+function applyReflection(){
+  const ta = $("refArea");
+  if(ta && !ta.value.trim()){
+    ta.value = "1. 最值得关注：事件 E3 中两名幼儿出现不同解决思路，且最终两种策略并用——这是本次观察最有专业价值的片段。\n2. 超出预期：小宇在加入纸筒前先用手试探桥面松紧（结合现场补充记录），说明他在动手前有了“先检查再行动”的意识。\n3. 未充分解释：两种方案并用究竟是协商整合的结果，还是平行尝试的巧合，视频中难以确认。\n4. 下次重点：观察幼儿是否主动比较不同结构的稳定性，以及分歧时的协商语言。";
+    saveState();
+  }
+}
+function toggleReportEdit(){
+  PERSIST.report.editing = !PERSIST.report.editing; saveState();
+  STAGE_ENTER[5]();
+}
+function saveReflection(){
+  PERSIST.report.reflection = $("refArea").value.trim();
+  PERSIST.report.editing = false;
+  saveState();
+  addRevision("修改了报告中的教师反思");
+  STAGE_ENTER[5]();
+  toast("反思已保存", true);
+}
+function cancelReflection(){
+  PERSIST.report.editing = false; saveState();
+  STAGE_ENTER[5]();
+}
+function saveReport(){
+  PERSIST.report.saved = true;
+  PERSIST.report.savedAt = new Date().toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  saveState();
+  addRevision("保存了观察分析报告");
+  renderArchivePanel();
+  toast("观察报告已保存，刷新浏览器后仍可恢复", true);
+}
+function finishObservation(){
+  PERSIST.report.saved = true; saveState();
+  toast("本次观察已完成，进入观察档案", true);
+  goStage(6);
+}
+STAGE_RUN[5] = async function(){
+  chatDivider("自动演示 · 第 6 阶段：生成观察分析报告");
+  setTab("agent");
+  await say("ai","基于你核验过的事件、修订与补充记录，我生成了结构化观察报告。它包含基本信息、游戏过程描述、关键事件、行为分析、教师反思与后续建议六个部分。");
+  await sleep(1200);
+  await say("ai","请注意：报告的事实部分全部来自已核验事件并标注时间戳；行为分析只做「可能的解释」，不给孩子贴能力标签——这是观幼 AI 的基本原则。");
+  await sleep(1000);
+  await say("user","反思部分我来补充一下。");
+  PERSIST.report.editing = true; saveState();
+  STAGE_ENTER[5].call(null);
+  await sleep(700);
+  const demoReflection = "1. 最值得关注：事件 E3 中两名幼儿出现不同解决思路，且最终两种策略并用——这是本次观察最有专业价值的片段。\n2. 超出预期：小宇在加入纸筒前先用手试探桥面松紧，说明他在动手前有了“先检查再行动”的意识。\n3. 未充分解释：两种方案并用究竟是协商整合的结果，还是平行尝试的巧合，视频中难以确认。\n4. 下次重点：观察幼儿是否主动比较不同结构的稳定性，以及分歧时的协商语言。";
+  await ty($("refArea"), demoReflection, 70);
+  saveReflection();
+  await sleep(600);
+  saveReport();
+  await say("ai","反思已保存，报告也整体保存完毕。真实使用中可一键导出 PDF 交给教研组，或归档到幼儿的持续观察档案。");
+  await sleep(900);
+  goStage(6);
+};
+
+/* ================================================================
+   ⑨ 阶段 7：观察档案与持续追踪
+   ================================================================ */
+let histSel = "11-24";
+STAGE_ENTER[6] = function(){
+  $("tbTaskName").textContent = PERSIST.taskCreated ? PERSIST.task.name : "观察任务";
+  setMain(`
+  <div class="pageHead">
+    <div class="pageTitle">观察档案与持续追踪</div>
+    <div class="pageSub">本次观察沉淀为结构化档案，并与该班幼儿的历史观察记录关联。追踪只基于教师核验过的证据，不打发展分数、不建固定画像。</div>
+  </div>
+  <div class="card">
+    <div class="sTitle">本次观察档案</div>
+    <div class="repMeta">
+      <div class="rm"><div class="k">观察任务</div><div class="v">${esc(PERSIST.task.name||OBSERVATION_TASK.name).slice(0,26)}…</div></div>
+      <div class="rm"><div class="k">原始素材</div><div class="v">视频 06:12 · 录音 · 随手记 ×3</div></div>
+      <div class="rm"><div class="k">关键事件</div><div class="v">${OBSERVATION_EVENTS.filter(e=>!getEvState(e.id).deleted).length} 个有效 · ${OBSERVATION_EVENTS.filter(e=>{const s=getEvState(e.id);return !s.deleted&&(s.status==="confirmed"||s.status==="edited");}).length} 个已核验</div></div>
+      <div class="rm"><div class="k">教师修订</div><div class="v">${PERSIST.revisions.length} 条记录</div></div>
+      <div class="rm"><div class="k">AI 对话</div><div class="v">${Math.max(1,Math.ceil(PERSIST.chat.filter(m=>m.who==="user").length))} 轮 · 围绕 ${PERSIST.focusEvent}</div></div>
+      <div class="rm"><div class="k">观察报告</div><div class="v">${PERSIST.report.saved?"已保存 "+PERSIST.report.savedAt:"未保存"}</div></div>
+    </div>
+    <div class="btnRow noPrint">
+      <button class="btn sec" onclick="goStage(5)">查看最终报告</button>
+      <button class="btn ghost" onclick="goStage(3)">回看事件时间线</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sTitle">持续观察记录 <span class="tagChip gray">小宇 · 小安 · 小乐</span></div>
+    ${OBSERVATION_ARCHIVE.map(a=>`
+      <div class="histRow ${histSel===a.date?"on":""}" onclick="selectHist('${a.date}')">
+        <div class="histDate"><div class="d1">${a.date}</div><div class="d2">${a.date==="11-24"?"本次":"历史"}</div></div>
+        <div class="histMain"><div class="h1">${a.title}</div><div class="h2">${a.theme} · 观察对象：${a.kids}</div></div>
+        <div class="histArrow">›</div>
+      </div>`).join("")}
+    <div id="histDetail"></div>
+  </div>
+  <div class="aiNote">说明：持续追踪建立在教师核验过的观察证据之上。观幼 AI 不会仅凭几次游戏记录自动给幼儿打发展水平分数或形成固定画像——随观察次数增加，档案将呈现的是「证据链」，而不是「标签」。</div>`);
+  renderHistDetail();
+};
+function selectHist(d){ histSel = d; STAGE_ENTER[6](); }
+function renderHistDetail(){
+  const a = OBSERVATION_ARCHIVE.find(x=>x.date===histSel);
+  const box = $("histDetail"); if(!box||!a) return;
+  box.innerHTML = `
+  <div class="detailBox" style="animation:fadeIn .3s">
+    <b>${a.date} · ${a.title}</b><br>
+    游戏情境：${a.brief}<br>
+    <div class="divider" style="margin:8px 0"></div>
+    <b>与本次观察的关联 / 待进一步观察：</b><br>${a.followup}
+    ${histSel==="11-17"?'<div class="small mt8" style="color:var(--brand)">↳ 本次观察印证了上次档案中的问题：坡道支撑经验（叠放积木）迁移到了本次用纸筒顶住桥面（04:20）。</div>':""}
+    ${histSel==="11-24"?'<div class="small mt8" style="color:var(--brand)">↳ 本次为最新观察，后续建议见报告第 ⑥ 部分，将作为下一次观察的重点。</div>':""}
+  </div>`;
+}
+STAGE_RUN[6] = async function(){
+  chatDivider("自动演示 · 第 7 阶段：观察档案与持续追踪");
+  setTab("archive");
+  await say("ai","最后一步：本次观察已沉淀为档案——包含任务信息、原始素材、已核验事件、修订记录、对话摘要与最终报告。");
+  await sleep(1000);
+  selectHist("11-17");
+  await sleep(1600);
+  await say("ai","更关键的是持续追踪：上周（11-17）档案中记录的“坡道支撑”经验，本次迁移为用纸筒顶住桥面——这就是证据链的积累。");
+  await sleep(1200);
+  selectHist("11-24");
+  await sleep(1000);
+  await say("ai","随着教师持续使用，档案会沉淀每个幼儿在自主游戏中的证据链与待观察问题，帮助教师做出越来越准确的专业判断。\n\n全部演示结束，感谢观看。教师在实际使用中，每一步都可以手动操作——AI 提取、AI 分析都只是「支持」，观察与判断的主导者始终是教师。");
+  await sleep(600);
+  setTab("agent");
+};
+
+/* ================================================================
+   ⑩ 启动与全局事件绑定
+   ================================================================ */
+function boot(){
+  // 顶部进度点
+  $("progChips").innerHTML = STAGES.map(()=>'<span class="pdot"></span>').join("");
+  // 底部阶段 chips
+  $("stageChips").innerHTML = STAGES.map((s,i)=>`<button class="sc" onclick="stopAuto();goStage(${i})">${i+1} ${s.short}</button>`).join("");
+  // 控制栏
+  $("btnPrev").onclick = prevStage;
+  $("btnNext").onclick = nextStage;
+  $("btnPlay").onclick = playPause;
+  document.querySelectorAll(".spd").forEach(b=> b.onclick = ()=>setSpd(Number(b.dataset.spd)));
+  // 右栏 tabs
+  document.querySelectorAll("#sideTabs .tabBtn").forEach(b=> b.onclick = ()=>setTab(b.dataset.tab));
+  // 重置
+  $("btnReset").onclick = resetAll;
+  $("btnKB").onclick = renderKBModal;
+  // 抽屉
+  $("drawerBtn").onclick = ()=> $("sidePanel").classList.toggle("open");
+  // 聊天输入
+  $("chatSend").onclick = onChatSend;
+  $("chatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") onChatSend(); });
+  // 模态框点击遮罩关闭
+  $("modal").addEventListener("click", e=>{ if(e.target===$("modal")) closeModal(); });
+
+  // 恢复
+  if(PERSIST.taskCreated && PERSIST.task.name) $("tbTaskName").textContent = PERSIST.task.name;
+  renderQuickBtns();
+  if(PERSIST.chat.length){
+    setTab("agent");
+    chatDivider("已恢复上次对话记录");
+    restoreChat();
+  } else {
+    setTab("agent");
+    chatDivider("AI 观察助手 · 就绪");
+    say("ai","你好，我是观幼 AI 观察助手。创建观察任务并完成分析后，你可以选中任意事件向我提问。我会引用具体时间戳与行为证据回答，并区分「观察事实」与「分析假设」。");
+  }
+  renderEvidencePanel();
+  renderArchivePanel();
+  goStage(Math.min(PERSIST.stage||0, STAGES.length-1));
+}
+async function onChatSend(){
+  const inp = $("chatInput");
+  const q = inp.value.trim();
+  if(!q) return;
+  inp.value = "";
+  if(PERSIST.chat.filter(m=>m.who==="user").length===0){ $("chatLog").innerHTML=""; }
+  await sendUserQuestion(q);
+}
+boot();
+</script>
 </body>
 </html>
