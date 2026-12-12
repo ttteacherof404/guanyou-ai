@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- report-kit -->
+<div class="report"><div class="report-wrap">
+
+  <header class="report-header">
+    <div class="report-header-left">
+      <span class="report-from">核心流程说明</span>
+    </div>
+    <span class="report-date" id="reportDate"></span>
+  </header>
+
+  <h1 class="report-headline">持续掌握型学习 Agent<br>核心流程与人机分工</h1>
+
+  <div class="report-intro">
+    <p><strong>一次拍照，不再是拿一道题的答案，而是启动一条能自我延续的学习闭环。</strong> 本说明基于「题伴」可演示 Demo（案例：初中数学·销售利润问题，学生小宇·人教版七上）拆解 Agent 的运转链路：从拍照上传错题，到识别薄弱点、以引导代替直答、权威溯源、变式巩固，最终更新知识档案并对家长可见。个性化辅导不是某一句更聪明的讲解，而是落在流程里的四个决策节点上，靠可更新的知识状态持续运转。</p>
+  </div>
+
+  <div class="metrics-strip">
+    <div class="metrics-strip-border"></div>
+    <div class="metric" style="grid-column: span 3">
+      <div class="metric-value">42 → 86</div>
+      <div class="metric-label">目标知识点掌握度（%）</div>
+      <div class="metric-note">单次闭环后</div>
+    </div>
+    <div class="metric" style="grid-column: span 3">
+      <div class="metric-value">40 → 80</div>
+      <div class="metric-label">同类题正确率（%）</div>
+      <div class="metric-note">家长周报 · 本周</div>
+    </div>
+    <div class="metric" style="grid-column: span 3">
+      <div class="metric-value">3 → 0</div>
+      <div class="metric-label">近 30 天同类错误</div>
+      <div class="metric-note">引导后当次纠正</div>
+    </div>
+    <div class="metric" style="grid-column: span 3">
+      <div class="metric-value">2 / 2</div>
+      <div class="metric-label">变式巩固答对</div>
+      <div class="metric-note">含 1 次老错因复发并自纠</div>
+    </div>
+  </div>
+
+  <hr class="report-rule">
+
+  <main class="report-body">
+
+    <!-- I. FLOWCHART -->
+    <section class="report-section">
+      <div class="section-header"><h2 class="section-heading">I. 一次完整学习闭环</h2></div>
+      <div class="section-items">
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">从「拍照错题」到「持续掌握」</h3>
+          </div>
+          <div class="item-body">
+            <p><strong>八个节点构成一条可循环的链路。</strong> 巩固不过关时回到引导环节而非直接给答案；每道新错题都从①重新进入，知识状态跨会话累积——这正是它区别于普通答疑工具的地方。</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="report-image-break">
+        <hr class="report-image-break__rule" aria-hidden="true">
+        <div class="report-image-break__body">
+          <svg viewBox="0 0 600 690" width="100%" style="max-width:560px" role="img"
+               aria-label="学习 Agent 运转流程图：拍照上传、识题与知识定位、薄弱点判断与拦截直答、选择辅导策略、引导式讲解、权威对照与溯源、变式巩固、档案更新与家长可见，其中巩固不过关回到引导环节">
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#333"></path>
+              </marker>
+              <marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"></path>
+              </marker>
+            </defs>
+            <g font-family="inherit">
+              <!-- connectors -->
+              <g stroke="#333" stroke-width="1.4" marker-end="url(#ah)" fill="none">
+                <line x1="220" y1="68"  x2="220" y2="98"></line>
+                <line x1="220" y1="152" x2="220" y2="182"></line>
+                <line x1="220" y1="236" x2="220" y2="266"></line>
+                <line x1="220" y1="320" x2="220" y2="350"></line>
+                <line x1="220" y1="404" x2="220" y2="434"></line>
+                <line x1="220" y1="488" x2="220" y2="518"></line>
+                <line x1="220" y1="572" x2="220" y2="602"></line>
+              </g>
+              <!-- loop back: 巩固(7) -> 引导(5) -->
+              <path d="M370,546 H505 V378 H374" stroke="#8a8a8a" stroke-width="1.3" fill="none"
+                    stroke-dasharray="5 4" marker-end="url(#ahl)"></path>
+              <text x="512" y="462" font-size="10.5" fill="#8a8a8a" text-anchor="middle" transform="rotate(90 512 462)">未过关 · 重回引导</text>
+
+              <!-- nodes -->
+              <!-- helper: each node = rect + number circle + title + actor -->
+              <!-- 1 -->
+              <rect x="70" y="16" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="42" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="46" font-size="12" text-anchor="middle" fill="#1a1a1a">1</text>
+              <text x="115" y="38" font-size="13.5" fill="#1a1a1a">拍照上传错题</text>
+              <text x="115" y="55" font-size="10.5" fill="#8a8a8a">学生 · 题目文本 / 学科 / 年级 / 教材版本</text>
+              <!-- 2 -->
+              <rect x="70" y="100" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="126" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="130" font-size="12" text-anchor="middle" fill="#1a1a1a">2</text>
+              <text x="115" y="122" font-size="13.5" fill="#1a1a1a">识题 & 知识定位</text>
+              <text x="115" y="139" font-size="10.5" fill="#8a8a8a">AI · OCR、打标、匹配知识库条目</text>
+              <!-- 3 -->
+              <rect x="70" y="184" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="210" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="214" font-size="12" text-anchor="middle" fill="#1a1a1a">3</text>
+              <text x="115" y="206" font-size="13.5" fill="#1a1a1a">薄弱点判断 · 拦截直答</text>
+              <text x="115" y="223" font-size="10.5" fill="#8a8a8a">AI + 规则 · 近 30 天记录 → 掌握度</text>
+              <!-- 4 -->
+              <rect x="70" y="268" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="294" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="298" font-size="12" text-anchor="middle" fill="#1a1a1a">4</text>
+              <text x="115" y="290" font-size="13.5" fill="#1a1a1a">选择辅导策略</text>
+              <text x="115" y="307" font-size="10.5" fill="#8a8a8a">AI · 提示 / 追问 / 变式的组合与深度</text>
+              <!-- 5 -->
+              <rect x="70" y="352" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="378" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="382" font-size="12" text-anchor="middle" fill="#1a1a1a">5</text>
+              <text x="115" y="374" font-size="13.5" fill="#1a1a1a">引导式讲解（苏格拉底式追问）</text>
+              <text x="115" y="391" font-size="10.5" fill="#8a8a8a">学生主答 · AI 逐层引导，不给最终答案</text>
+              <!-- 6 -->
+              <rect x="70" y="436" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="462" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="466" font-size="12" text-anchor="middle" fill="#1a1a1a">6</text>
+              <text x="115" y="458" font-size="13.5" fill="#1a1a1a">权威对照 · 讲解溯源</text>
+              <text x="115" y="475" font-size="10.5" fill="#8a8a8a">AI + 知识库 / 人工 · 绑定教材章节</text>
+              <!-- 7 -->
+              <rect x="70" y="520" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="546" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="550" font-size="12" text-anchor="middle" fill="#1a1a1a">7</text>
+              <text x="115" y="542" font-size="13.5" fill="#1a1a1a">变式巩固 · 防再错</text>
+              <text x="115" y="559" font-size="10.5" fill="#8a8a8a">学生 · 换情境、换问法，复现老错因</text>
+              <!-- 8 -->
+              <rect x="70" y="604" width="300" height="52" fill="none" stroke="#333" stroke-width="1.4"></rect>
+              <circle cx="92" cy="630" r="11" fill="none" stroke="#333" stroke-width="1.3"></circle>
+              <text x="92" y="634" font-size="12" text-anchor="middle" fill="#1a1a1a">8</text>
+              <text x="115" y="626" font-size="13.5" fill="#1a1a1a">档案更新 & 家长可见</text>
+              <text x="115" y="643" font-size="10.5" fill="#8a8a8a">规则 / 系统 · 掌握度、错因、复习调度</text>
+            </g>
+          </svg>
+          <p class="fig-caption"><span class="fig-ref">图 1</span> — 学习 Agent 从「拍照答疑」到「持续掌握」的运转闭环；虚线为巩固未过关时的回流路径。</p>
+        </div>
+        <hr class="report-image-break__rule" aria-hidden="true">
+      </div>
+    </section>
+
+    <!-- II. PERSONALIZATION NODES -->
+    <section class="report-section">
+      <div class="section-header"><h2 class="section-heading">II. 个性化辅导落在哪四个节点</h2></div>
+      <div class="section-items">
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">不是「更聪明的讲解」，而是四个决策点</h3>
+          </div>
+          <div class="item-body">
+            <p><strong>个性化由数据驱动，且每一步都可追溯到 Demo 中的具体表现。</strong></p>
+            <table class="data-table">
+              <thead>
+                <tr><th>节点</th><th>输入的个性化信号</th><th>Agent 的个性化决策</th><th>Demo 中的体现</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>② 知识定位</td>
+                  <td>题目文本 + 学科/年级 + 学生教材版本（人教版七上）</td>
+                  <td>匹配知识库条目，按学生教材版本对齐章节顺序与公式引入</td>
+                  <td>命中 KP-Math-AE-0304-02「商品销售·利润」，章节定位七上 3.4</td>
+                </tr>
+                <tr>
+                  <td>③ 薄弱判断</td>
+                  <td>近 30 天同类作答记录</td>
+                  <td>算出掌握度，低于 60% 线判为薄弱，并拦截「直接看答案」</td>
+                  <td>同类近 30 天错 3 次 → 判「薄弱·待消除」，锁定答案解析</td>
+                </tr>
+                <tr>
+                  <td>⑤ 引导干预</td>
+                  <td>历史错因假设（利润率基准混淆）+ 学生兴趣（篮球）</td>
+                  <td>决定从哪个概念切入；答错不判错，改用学生熟悉的生活场景类比让其自纠</td>
+                  <td>三个小问；答错利润率基准时用「100 元进货赚 20%」的卖水类比推翻结论</td>
+                </tr>
+                <tr>
+                  <td>⑦ 巩固选题</td>
+                  <td>本次暴露的错因 + 题型 + 兴趣情境</td>
+                  <td>选同知识点变式，贴近兴趣情境、难度递进，并定向复现老错因</td>
+                  <td>用篮球/运动服情境出题；第 2 题逆向求进价，故意复现老错因并注入针对性提示</td>
+                </tr>
+                <tr>
+                  <td>⑧ 状态更新</td>
+                  <td>巩固结果 + 最近历史</td>
+                  <td>更新掌握度、归档错因标签、按遗忘曲线排下次复习</td>
+                  <td>掌握度 42%→86%，错因「利润率基准混淆（已纠正）」，排 2 天后同类变式提醒</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- III. HUMAN vs AI -->
+    <section class="report-section">
+      <div class="section-header"><h2 class="section-heading">III. 学生、AI 各自承担什么</h2></div>
+      <div class="section-items">
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">分工原则</h3>
+          </div>
+          <div class="item-body">
+            <p><strong>AI 负责「实时理解、动态对话、个性化表达」；学生保留「思考与作答」；知识来源与质量兜底交给规则和人工，不让模型自由发挥。</strong></p>
+            <table class="data-table">
+              <thead>
+                <tr><th>环节</th><th>学生负责</th><th>AI 负责</th><th>人 / 规则护栏</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>拍照识题</td>
+                  <td>拍照上传错题</td>
+                  <td>OCR、结构化、学科/年级/章节打标</td>
+                  <td>知识库定义与映射质量治理</td>
+                </tr>
+                <tr>
+                  <td>薄弱判断</td>
+                  <td>—</td>
+                  <td>结合 30 天记录判薄弱，决定是否拦截直答</td>
+                  <td>60% 掌握线等阈值由离线数据校准</td>
+                </tr>
+                <tr>
+                  <td>引导讲解</td>
+                  <td>逐问思考、作答、自我纠正</td>
+                  <td>生成追问与提示、切换生活类比、判断卡点</td>
+                  <td>「不直接给答案」为硬规则；高风险内容降级/转人工</td>
+                </tr>
+                <tr>
+                  <td>权威对照</td>
+                  <td>可自行核对是否与教材一致</td>
+                  <td>逐条绑定教材章节 + 知识库 ID + 版本标识</td>
+                  <td>知识库授权、版本管理、内容审核</td>
+                </tr>
+                <tr>
+                  <td>变式巩固</td>
+                  <td>独立完成变式题</td>
+                  <td>按知识点与情境出题、复现老错因、判对错并提示</td>
+                  <td>题目上线前经知识点/难度/答案校验</td>
+                </tr>
+                <tr>
+                  <td>档案与家长</td>
+                  <td>—</td>
+                  <td>汇总掌握度变化、生成家长周报</td>
+                  <td>更新规则透明可审计；不拿「AI 自己说对」当唯一背书</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- IV. WHAT KEEPS IT RUNNING -->
+    <section class="report-section">
+      <div class="section-header"><h2 class="section-heading">IV. 让闭环「持续」运转的三个机制</h2></div>
+      <div class="section-items">
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">1. 可更新的知识状态</h3>
+            <span class="item-badge">状态模型</span>
+          </div>
+          <div class="item-body">
+            <p><strong>没有状态，它只是聊天机器人。</strong> 掌握度、错误模式、题型覆盖随每次作答刷新，是跨会话延续的地基。Demo 中目标知识点掌握度从 42% 更新到 86%，并标注「已加固」。</p>
+          </div>
+        </article>
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">2. 错因归档与复发拦截</h3>
+            <span class="item-badge">防再错</span>
+          </div>
+          <div class="item-body">
+            <p><strong>错因不是讲完就丢，而是落库成标签，在后续同类题里主动复现并拦截。</strong> Demo 巩固题 2 逆向求进价时，学生旧错因（对售价而非进价算比例）复发，系统不重复讲解，只注入针对性提示，学生随即自纠。</p>
+          </div>
+        </article>
+        <article class="report-item">
+          <div class="item-label">
+            <h3 class="item-title">3. 遗忘曲线复习调度</h3>
+            <span class="item-badge">持续跟进</span>
+          </div>
+          <div class="item-body">
+            <p><strong>一次学会不等于稳定掌握。</strong> 系统按掌握稳定程度排下次跟进时间（Demo 中为「2 天后同类变式」），把一次性答疑变成有节奏的持续跟进，也让家长周报里「40%→80%」这类改善证据可被反复验证。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+</div></div>
+
+<div class="settings-wrap">
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">Customize Report</div>
+    <div class="settings-swatches" id="settingsSwatches"></div>
+    <div class="settings-fonts" id="settingsFonts"></div>
+  </div>
+  <button class="settings-btn" id="settingsBtn" title="Customize">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</div>
+</body>
+</html>
